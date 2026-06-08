@@ -9,14 +9,20 @@ import shutil
 import logging
 import asyncio
 import webbrowser
-from typing import Optional, List
-from fastapi import FastAPI, UploadFile, File, HTTPException, BackgroundTasks, Query
-from fastapi.responses import FileResponse, Response
+from typing import Optional
 from pydantic import BaseModel
+from fastapi import (
+    FastAPI,
+    UploadFile,
+    File,
+    HTTPException,
+    BackgroundTasks,
+    Query,
+)
+from fastapi.responses import FileResponse
 import requests
 
 from src.orchestrator import run_orchestrator
-from src.cache import CachingManager
 from src.tui import get_cached_chapters, calculate_gaps
 
 logger = logging.getLogger("novel_scraper")
@@ -86,7 +92,9 @@ def create_app(args) -> FastAPI:
         cache_dir = app.state.config["cache_dir"]
         cover_path = os.path.join(cache_dir, "cover.jpg")
         if not os.path.exists(cover_path):
-            raise HTTPException(status_code=404, detail="Cover image not cached")
+            raise HTTPException(
+                status_code=404, detail="Cover image not cached"
+            )
         return FileResponse(cover_path, media_type="image/jpeg")
 
     @app.post("/api/cover/upload")
@@ -110,7 +118,9 @@ def create_app(args) -> FastAPI:
                 buffer.write(res.content)
             return {"success": True}
         except Exception as e:
-            raise HTTPException(status_code=400, detail=f"Failed to fetch cover: {str(e)}")
+            raise HTTPException(
+                status_code=400, detail=f"Failed to fetch cover: {str(e)}"
+            )
 
     @app.delete("/api/cover")
     def delete_cover():
@@ -121,10 +131,13 @@ def create_app(args) -> FastAPI:
                 os.remove(cover_path)
                 return {"success": True}
             except Exception as e:
-                raise HTTPException(status_code=500, detail=f"Failed to delete: {str(e)}")
+                raise HTTPException(
+                    status_code=500, detail=f"Failed to delete: {str(e)}"
+                )
         raise HTTPException(status_code=404, detail="Cover not found")
 
-    # Queue to broadcast scraping status and log events to all connected clients
+    # Queue to broadcast scraping status and log events to all
+    # connected clients.
     app.state.listeners = []
 
     class EventBroadcasterLogHandler(logging.Handler):
@@ -139,7 +152,9 @@ def create_app(args) -> FastAPI:
 
     # Setup the custom logging handler
     log_handler = EventBroadcasterLogHandler()
-    log_handler.setFormatter(logging.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
+    log_handler.setFormatter(
+        logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
+    )
     logger.addHandler(log_handler)
 
     # Scrape configuration / status state variables
@@ -156,20 +171,40 @@ def create_app(args) -> FastAPI:
             q.put_nowait(payload)
 
     @app.post("/api/scrape/start")
-    def start_scraping(payload: CompilePayload, background_tasks: BackgroundTasks):
+    def start_scraping(
+        payload: CompilePayload, background_tasks: BackgroundTasks
+    ):
         if app.state.scrape_in_progress:
-            raise HTTPException(status_code=400, detail="Scraping already in progress")
+            raise HTTPException(
+                status_code=400, detail="Scraping already in progress"
+            )
         
         cfg = app.state.config
         
-        start_val = payload.start if payload.start is not None else cfg["start"]
-        end_val = payload.end if payload.end is not None else cfg["end"]
-        delay_val = payload.delay if payload.delay is not None else cfg["delay"]
-        threads_val = payload.threads if payload.threads is not None else cfg["threads"]
-        cover_val = payload.cover if payload.cover is not None else cfg["cover"]
-        output_val = payload.output if payload.output is not None else cfg["output"]
-        format_val = payload.format if payload.format is not None else cfg["format"]
-        url_val = payload.url if payload.url is not None else cfg["url"]
+        start_val = (
+            payload.start if payload.start is not None else cfg["start"]
+        )
+        end_val = (
+            payload.end if payload.end is not None else cfg["end"]
+        )
+        delay_val = (
+            payload.delay if payload.delay is not None else cfg["delay"]
+        )
+        threads_val = (
+            payload.threads if payload.threads is not None else cfg["threads"]
+        )
+        cover_val = (
+            payload.cover if payload.cover is not None else cfg["cover"]
+        )
+        output_val = (
+            payload.output if payload.output is not None else cfg["output"]
+        )
+        format_val = (
+            payload.format if payload.format is not None else cfg["format"]
+        )
+        url_val = (
+            payload.url if payload.url is not None else cfg["url"]
+        )
 
         def run_scrape():
             app.state.scrape_in_progress = True
@@ -210,10 +245,11 @@ def create_app(args) -> FastAPI:
         async def event_generator():
             try:
                 # To prevent blocking synchronous test clients indefinitely,
-                # we can return after yielding available events if configured to do so,
-                # or loop with a timeout.
+                # we can return after yielding available events if configured
+                # to do so, or loop with a timeout.
                 if test:
-                    # In test mode, yield the connection established message and exit immediately
+                    # In test mode, yield the connection established message
+                    # and exit immediately.
                     event = await q.get()
                     yield f"data: {json.dumps(event)}\n\n"
                     q.task_done()
@@ -225,7 +261,8 @@ def create_app(args) -> FastAPI:
                         yield f"data: {json.dumps(event)}\n\n"
                         q.task_done()
                     except asyncio.TimeoutError:
-                        # Yield a heartbeat to keep connection alive and let tests exit if they read one chunk
+                        # Yield a heartbeat to keep connection alive and
+                        # let tests exit if they read one chunk.
                         yield ": heartbeat\n\n"
             except asyncio.CancelledError:
                 pass
@@ -233,21 +270,39 @@ def create_app(args) -> FastAPI:
                 if q in app.state.listeners:
                     app.state.listeners.remove(q)
 
-        return StreamingResponse(event_generator(), media_type="text/event-stream")
+        return StreamingResponse(
+            event_generator(), media_type="text/event-stream"
+        )
 
     @app.post("/api/compile")
-    def compile_chapters(payload: CompilePayload, background_tasks: BackgroundTasks):
+    def compile_chapters(payload: CompilePayload):
         cfg = app.state.config
         
         # Merge payload values into orchestrator execution
-        start_val = payload.start if payload.start is not None else cfg["start"]
-        end_val = payload.end if payload.end is not None else cfg["end"]
-        delay_val = payload.delay if payload.delay is not None else cfg["delay"]
-        threads_val = payload.threads if payload.threads is not None else cfg["threads"]
-        cover_val = payload.cover if payload.cover is not None else cfg["cover"]
-        output_val = payload.output if payload.output is not None else cfg["output"]
-        format_val = payload.format if payload.format is not None else cfg["format"]
-        url_val = payload.url if payload.url is not None else cfg["url"]
+        start_val = (
+            payload.start if payload.start is not None else cfg["start"]
+        )
+        end_val = (
+            payload.end if payload.end is not None else cfg["end"]
+        )
+        delay_val = (
+            payload.delay if payload.delay is not None else cfg["delay"]
+        )
+        threads_val = (
+            payload.threads if payload.threads is not None else cfg["threads"]
+        )
+        cover_val = (
+            payload.cover if payload.cover is not None else cfg["cover"]
+        )
+        output_val = (
+            payload.output if payload.output is not None else cfg["output"]
+        )
+        format_val = (
+            payload.format if payload.format is not None else cfg["format"]
+        )
+        url_val = (
+            payload.url if payload.url is not None else cfg["url"]
+        )
         
         try:
             run_orchestrator(
@@ -265,33 +320,54 @@ def create_app(args) -> FastAPI:
             )
             return {"success": True}
         except Exception as e:
-            raise HTTPException(status_code=500, detail=f"Compilation error: {str(e)}")
+            raise HTTPException(
+                status_code=500, detail=f"Compilation error: {str(e)}"
+            )
 
     @app.get("/api/download/epub")
-    def download_epub(filename: str = Query(..., description="The output epub name")):
+    def download_epub(
+        filename: str = Query(..., description="The output epub name"),
+    ):
         cache_dir = app.state.config["cache_dir"]
+        # Sanitize filename to prevent directory traversal
+        filename = os.path.basename(filename)
         # If output filename has no extension, append it
         if not filename.endswith(".epub"):
             filename += ".epub"
         file_path = os.path.join(cache_dir, filename)
         if not os.path.exists(file_path):
-            # Try project root too since orchestrator might output to current directory or output option
+            # Try project root too since orchestrator might output to current
+            # directory or output option
             file_path = filename
             if not os.path.exists(file_path):
-                raise HTTPException(status_code=404, detail=f"EPUB file not found: {filename}")
-        return FileResponse(file_path, filename=filename, media_type="application/epub+zip")
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"EPUB file not found: {filename}",
+                )
+        return FileResponse(
+            file_path, filename=filename, media_type="application/epub+zip"
+        )
 
     @app.get("/api/download/pdf")
-    def download_pdf(filename: str = Query(..., description="The output pdf name")):
+    def download_pdf(
+        filename: str = Query(..., description="The output pdf name"),
+    ):
         cache_dir = app.state.config["cache_dir"]
+        # Sanitize filename to prevent directory traversal
+        filename = os.path.basename(filename)
         if not filename.endswith(".pdf"):
             filename += ".pdf"
         file_path = os.path.join(cache_dir, filename)
         if not os.path.exists(file_path):
             file_path = filename
             if not os.path.exists(file_path):
-                raise HTTPException(status_code=404, detail=f"PDF file not found: {filename}")
-        return FileResponse(file_path, filename=filename, media_type="application/pdf")
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"PDF file not found: {filename}",
+                )
+        return FileResponse(
+            file_path, filename=filename, media_type="application/pdf"
+        )
 
     return app
 
@@ -316,4 +392,3 @@ def run_server(args) -> None:
     loop.call_later(1.0, open_browser)
     
     uvicorn.run(app, host="127.0.0.1", port=port)
-

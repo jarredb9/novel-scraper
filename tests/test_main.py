@@ -1,12 +1,17 @@
+"""Tests for main.py execution routing."""
+
 import sys
 from unittest.mock import patch, MagicMock
 import pytest
 from main import main
 
+
 def test_main_execution():
-    with patch('main.parse_args') as mock_parse_args, \
-         patch('main.run_orchestrator') as mock_run_orchestrator:
-        
+    """Test standard main execution path routing to run_orchestrator."""
+    with patch("main.parse_args") as mock_parse_args, patch(
+        "main.run_orchestrator"
+    ) as mock_run_orchestrator:
+
         mock_args = MagicMock()
         mock_args.start = 776
         mock_args.end = 778
@@ -20,10 +25,11 @@ def test_main_execution():
         mock_args.update = None
         mock_args.ad_pattern = None
         mock_args.tui = False
+        mock_args.web = False
         mock_parse_args.return_value = mock_args
 
         # Mock sys.argv
-        with patch.object(sys, 'argv', ['main.py']):
+        with patch.object(sys, "argv", ["main.py"]):
             main()
 
         mock_parse_args.assert_called_once_with([])
@@ -41,36 +47,62 @@ def test_main_execution():
             ad_patterns=None,
         )
 
+
 def test_main_execution_error():
-    with patch('main.parse_args') as mock_parse_args, \
-         patch('main.run_orchestrator') as mock_run_orchestrator:
-        
+    """Test that orchestrator errors are propagated with exit code 1."""
+    with patch("main.parse_args") as mock_parse_args, patch(
+        "main.run_orchestrator"
+    ) as mock_run_orchestrator:
+
         mock_args = MagicMock()
         mock_args.cover = None
         mock_args.update = None
         mock_args.tui = False
+        mock_args.web = False
         mock_parse_args.return_value = mock_args
         mock_run_orchestrator.side_effect = Exception("Orchestrator failed")
 
-        with patch.object(sys, 'argv', ['main.py']), \
-             pytest.raises(SystemExit) as exc_info:
+        with patch.object(sys, "argv", ["main.py"]), pytest.raises(
+            SystemExit
+        ) as exc_info:
             main()
-        
+
         assert exc_info.value.code == 1
 
 
 def test_main_tui_routing():
-    with patch('main.parse_args') as mock_parse_args, \
-         patch('src.tui.run_tui') as mock_run_tui, \
-         patch('main.run_orchestrator') as mock_run_orchestrator:
-        
+    """Test routing to TUI when tui flag is active."""
+    with patch("main.parse_args") as mock_parse_args, patch(
+        "src.tui.run_tui"
+    ) as mock_run_tui, patch("main.run_orchestrator") as mock_run_orchestrator:
+
         mock_args = MagicMock()
         mock_args.tui = True
+        mock_args.web = False
         mock_parse_args.return_value = mock_args
 
-        with patch.object(sys, 'argv', ['main.py']):
+        with patch.object(sys, "argv", ["main.py"]):
             main()
 
         mock_run_tui.assert_called_once()
         mock_run_orchestrator.assert_not_called()
 
+
+def test_main_web_routing():
+    """Test routing to Web server when web flag is active."""
+    with patch("main.parse_args") as mock_parse_args, patch(
+        "src.web.server.run_server"
+    ) as mock_run_server, patch(
+        "main.run_orchestrator"
+    ) as mock_run_orchestrator:
+
+        mock_args = MagicMock()
+        mock_args.tui = False
+        mock_args.web = True
+        mock_parse_args.return_value = mock_args
+
+        with patch.object(sys, "argv", ["main.py"]):
+            main()
+
+        mock_run_server.assert_called_once_with(mock_args)
+        mock_run_orchestrator.assert_not_called()
