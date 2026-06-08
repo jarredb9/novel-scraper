@@ -122,5 +122,26 @@ def test_cli_tui_flag():
     assert args_short.tui is True
 
 
+def test_cli_web_default():
+    args = parse_args([])
+    assert args.web is False
+    assert args.port == 8000
+
+
+def test_cli_web_flags():
+    args = parse_args(["--web"])
+    assert args.web is True
+    args_short = parse_args(["-w"])
+    assert args_short.web is True
+    args_port = parse_args(["--port", "9000"])
+    assert args_port.port == 9000
+
+
+def test_cli_port_invalid():
+    with pytest.raises(SystemExit):
+        parse_args(["--port", "not-an-int"])
+
+
+
 
 

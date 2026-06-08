@@ -25,6 +25,15 @@ def main():
             print(f"Error launching TUI: {str(e)}", file=sys.stderr)
             sys.exit(1)
 
+    if getattr(args, "web", False):
+        try:
+            from src.web.server import run_server
+            run_server(args)
+            return
+        except Exception as e:
+            print(f"Error launching Web UI: {str(e)}", file=sys.stderr)
+            sys.exit(1)
+
     try:
         run_orchestrator(
             start=args.start,

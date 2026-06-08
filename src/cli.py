@@ -111,6 +111,18 @@ def parse_args(args: Optional[List[str]] = None) -> argparse.Namespace:
         action="store_true",
         help="Launch the interactive terminal user interface",
     )
+    parser.add_argument(
+        "--web",
+        "-w",
+        action="store_true",
+        help="Launch the local web user interface",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=8000,
+        help="Port to run the local web server on (default: 8000)",
+    )
     parsed_args = parser.parse_args(args)
 
     # Post-process ad patterns: split comma-separated entries
