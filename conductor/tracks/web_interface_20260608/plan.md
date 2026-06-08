@@ -1,12 +1,12 @@
 # Implementation Plan: Local Web Interface
 
 ## Phase 1: Backend Setup & API Design
-- [ ] Task: Design FastAPI server structure & integrate with main CLI.
-    - [ ] Add `fastapi` and `uvicorn` to `requirements.txt`.
-    - [ ] Add `--web` and `--port` CLI arguments to `src/cli.py`.
-    - [ ] Update `main.py` to support launching the FastAPI server via `uvicorn.run()` when `--web` is provided.
-    - [ ] Implement automatic web browser opening on startup using the standard library `webbrowser`.
-- [ ] Task: Implement Core API Endpoints in FastAPI.
+- [x] Task: Design FastAPI server structure & integrate with main CLI. [f00d700]
+    - [x] Add `fastapi` and `uvicorn` to `requirements.txt`.
+    - [x] Add `--web` and `--port` CLI arguments to `src/cli.py`.
+    - [x] Update `main.py` to support launching the FastAPI server via `uvicorn.run()` when `--web` is provided.
+    - [x] Implement automatic web browser opening on startup using the standard library `webbrowser`.
+- [~] Task: Implement Core API Endpoints in FastAPI.
     - [ ] Create a backend server module `src/web/server.py` and instantiate the FastAPI app.
     - [ ] Write unit tests in `tests/test_web_server.py` for API routes: `/api/config`, `/api/cache/scan`, `/api/cover` CRUD, and `/api/compile` trigger.
     - [ ] Implement routes in `src/web/server.py` to match the test requirements:
