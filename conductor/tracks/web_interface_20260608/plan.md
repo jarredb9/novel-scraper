@@ -1,6 +1,6 @@
 # Implementation Plan: Local Web Interface
 
-## Phase 1: Backend Setup & API Design
+## Phase 1: Backend Setup & API Design [checkpoint: b016f34]
 - [x] Task: Design FastAPI server structure & integrate with main CLI. [f00d700]
     - [x] Add `fastapi` and `uvicorn` to `requirements.txt`.
     - [x] Add `--web` and `--port` CLI arguments to `src/cli.py`.
@@ -20,7 +20,7 @@
     - [x] Design a custom log handler that captures log records and forwards them to a queue/broadcaster.
     - [x] Implement SSE `/api/stream/events` endpoint or WebSocket `/api/stream/ws` to stream progress updates (from orchestrator callback) and log messages to clients.
     - [x] Verify tests pass.
-- [~] Task: Conductor - User Manual Verification 'Phase 1: Backend Setup & API Design' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Backend Setup & API Design' (Protocol in workflow.md) [b016f34]
 
 ## Phase 2: Frontend SPA & Styling
 - [ ] Task: Build Static Frontend Assets.
