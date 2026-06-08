@@ -1,0 +1,8 @@
+{
+  "track_id": "web_interface_20260608",
+  "type": "feature",
+  "status": "new",
+  "created_at": "2026-06-08T20:26:00Z",
+  "updated_at": "2026-06-08T20:26:00Z",
+  "description": "I like the current TUI, but I think a local web interface would be a better layout. Create one or more tracks to implement a user friendly web interface for this application"
+}

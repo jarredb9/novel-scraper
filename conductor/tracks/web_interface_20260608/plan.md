@@ -1,0 +1,48 @@
+# Implementation Plan: Local Web Interface
+
+## Phase 1: Backend Setup & API Design
+- [ ] Task: Design FastAPI server structure & integrate with main CLI.
+    - [ ] Add `fastapi` and `uvicorn` to `requirements.txt`.
+    - [ ] Add `--web` and `--port` CLI arguments to `src/cli.py`.
+    - [ ] Update `main.py` to support launching the FastAPI server via `uvicorn.run()` when `--web` is provided.
+    - [ ] Implement automatic web browser opening on startup using the standard library `webbrowser`.
+- [ ] Task: Implement Core API Endpoints in FastAPI.
+    - [ ] Create a backend server module `src/web/server.py` and instantiate the FastAPI app.
+    - [ ] Write unit tests in `tests/test_web_server.py` for API routes: `/api/config`, `/api/cache/scan`, `/api/cover` CRUD, and `/api/compile` trigger.
+    - [ ] Implement routes in `src/web/server.py` to match the test requirements:
+        - `/api/config`: returns current config.
+        - `/api/cache/scan`: runs `CachingManager.scan_gaps()` and returns ranges.
+        - `/api/cover`: supports updating (download/upload), viewing, and clearing.
+        - `/api/compile`: triggers EPUB/PDF compilation.
+    - [ ] Run the tests and verify that they pass (Green phase).
+- [ ] Task: Implement WebSocket or SSE Event Streaming for Scraping/Logs.
+    - [ ] Write unit tests in `tests/test_web_server.py` for real-time progress update streaming and log routing.
+    - [ ] Design a custom log handler that captures log records and forwards them to a queue/broadcaster.
+    - [ ] Implement SSE `/api/stream/events` endpoint or WebSocket `/api/stream/ws` to stream progress updates (from orchestrator callback) and log messages to clients.
+    - [ ] Verify tests pass.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: Backend Setup & API Design' (Protocol in workflow.md)
+
+## Phase 2: Frontend SPA & Styling
+- [ ] Task: Build Static Frontend Assets.
+    - [ ] Set up a static directory in `src/web/static` and configure FastAPI to serve it.
+    - [ ] Create `src/web/static/index.html` with a semantic HTML5 structure containing four main layouts: Dashboard, Cache, Compiler, and Logs.
+    - [ ] Create `src/web/static/index.css` defining the CSS variables (dark theme, glassmorphic accents, custom typography) and responsive layout grid.
+    - [ ] Create `src/web/static/index.js` containing API client logic and state management.
+- [ ] Task: Implement UI Components and Real-Time Visuals.
+    - [ ] Implement log viewer panel with autoscroll, filtering (Info/Warn/Error), and dynamic styling.
+    - [ ] Implement scraping control panel and progress bar with real-time ETA calculation.
+    - [ ] Implement cache grid layout and gap detection viewer.
+    - [ ] Implement compilation trigger and download links for generated PDF/EPUB files.
+    - [ ] Add premium visual touches: hover transitions, glassmorphism cards, micro-animations on buttons.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: Frontend SPA & Styling' (Protocol in workflow.md)
+
+## Phase 3: Integration, E2E Testing & Polish
+- [ ] Task: E2E Integration and Bug Fixing.
+    - [ ] Test running the full scraper via the Web UI and verify that progress, cached hits, and downloads match CLI outputs.
+    - [ ] Test cover art updates from the Web UI and confirm cached files are updated.
+    - [ ] Verify EPUB/PDF file generation and download from the browser.
+- [ ] Task: Quality Gates and Final Review.
+    - [ ] Run all unit tests and ensure overall coverage remains >80%.
+    - [ ] Perform linting and formatting checks.
+    - [ ] Document CLI web options in the main `README.md`.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: Integration, E2E Testing & Polish' (Protocol in workflow.md)
