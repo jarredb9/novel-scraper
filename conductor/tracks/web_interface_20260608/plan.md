@@ -6,16 +6,16 @@
     - [x] Add `--web` and `--port` CLI arguments to `src/cli.py`.
     - [x] Update `main.py` to support launching the FastAPI server via `uvicorn.run()` when `--web` is provided.
     - [x] Implement automatic web browser opening on startup using the standard library `webbrowser`.
-- [~] Task: Implement Core API Endpoints in FastAPI.
-    - [ ] Create a backend server module `src/web/server.py` and instantiate the FastAPI app.
-    - [ ] Write unit tests in `tests/test_web_server.py` for API routes: `/api/config`, `/api/cache/scan`, `/api/cover` CRUD, and `/api/compile` trigger.
-    - [ ] Implement routes in `src/web/server.py` to match the test requirements:
+- [x] Task: Implement Core API Endpoints in FastAPI. [c31443b]
+    - [x] Create a backend server module `src/web/server.py` and instantiate the FastAPI app.
+    - [x] Write unit tests in `tests/test_web_server.py` for API routes: `/api/config`, `/api/cache/scan`, `/api/cover` CRUD, and `/api/compile` trigger.
+    - [x] Implement routes in `src/web/server.py` to match the test requirements:
         - `/api/config`: returns current config.
         - `/api/cache/scan`: runs `CachingManager.scan_gaps()` and returns ranges.
         - `/api/cover`: supports updating (download/upload), viewing, and clearing.
         - `/api/compile`: triggers EPUB/PDF compilation.
-    - [ ] Run the tests and verify that they pass (Green phase).
-- [ ] Task: Implement WebSocket or SSE Event Streaming for Scraping/Logs.
+    - [x] Run the tests and verify that they pass (Green phase).
+- [~] Task: Implement WebSocket or SSE Event Streaming for Scraping/Logs.
     - [ ] Write unit tests in `tests/test_web_server.py` for real-time progress update streaming and log routing.
     - [ ] Design a custom log handler that captures log records and forwards them to a queue/broadcaster.
     - [ ] Implement SSE `/api/stream/events` endpoint or WebSocket `/api/stream/ws` to stream progress updates (from orchestrator callback) and log messages to clients.
