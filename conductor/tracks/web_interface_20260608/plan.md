@@ -15,12 +15,12 @@
         - `/api/cover`: supports updating (download/upload), viewing, and clearing.
         - `/api/compile`: triggers EPUB/PDF compilation.
     - [x] Run the tests and verify that they pass (Green phase).
-- [~] Task: Implement WebSocket or SSE Event Streaming for Scraping/Logs.
-    - [ ] Write unit tests in `tests/test_web_server.py` for real-time progress update streaming and log routing.
-    - [ ] Design a custom log handler that captures log records and forwards them to a queue/broadcaster.
-    - [ ] Implement SSE `/api/stream/events` endpoint or WebSocket `/api/stream/ws` to stream progress updates (from orchestrator callback) and log messages to clients.
-    - [ ] Verify tests pass.
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Backend Setup & API Design' (Protocol in workflow.md)
+- [x] Task: Implement WebSocket or SSE Event Streaming for Scraping/Logs. [dae8270]
+    - [x] Write unit tests in `tests/test_web_server.py` for real-time progress update streaming and log routing.
+    - [x] Design a custom log handler that captures log records and forwards them to a queue/broadcaster.
+    - [x] Implement SSE `/api/stream/events` endpoint or WebSocket `/api/stream/ws` to stream progress updates (from orchestrator callback) and log messages to clients.
+    - [x] Verify tests pass.
+- [~] Task: Conductor - User Manual Verification 'Phase 1: Backend Setup & API Design' (Protocol in workflow.md)
 
 ## Phase 2: Frontend SPA & Styling
 - [ ] Task: Build Static Frontend Assets.
