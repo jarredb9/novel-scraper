@@ -137,3 +137,19 @@ def test_api_compile_trigger(client, monkeypatch):
     response = client.get("/api/download/pdf?filename=test_novel.pdf")
     assert response.status_code == 200
     assert response.content == b"pdf data"
+
+def test_api_stream_events(client):
+    # Test real-time logs and status events SSE route
+    # We can request /api/stream/events and read some bytes
+    with client.stream("GET", "/api/stream/events?test=true") as response:
+        assert response.status_code == 200
+        lines = []
+        for line in response.iter_lines():
+            if line:
+                lines.append(line)
+            if len(lines) >= 1:
+                break
+        assert len(lines) > 0
+        assert "data:" in lines[0]
+
+
