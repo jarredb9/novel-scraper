@@ -24,11 +24,11 @@
 
 ## Phase 2: Frontend SPA & Styling
 - [x] Task: Build Static Frontend Assets. [c069abf]
-    - [ ] Set up a static directory in `src/web/static` and configure FastAPI to serve it.
-    - [ ] Create `src/web/static/index.html` with a semantic HTML5 structure containing four main layouts: Dashboard, Cache, Compiler, and Logs.
-    - [ ] Create `src/web/static/index.css` defining the CSS variables (dark theme, glassmorphic accents, custom typography) and responsive layout grid.
-    - [ ] Create `src/web/static/index.js` containing API client logic and state management.
-- [ ] Task: Implement UI Components and Real-Time Visuals.
+    - [x] Set up a static directory in `src/web/static` and configure FastAPI to serve it.
+    - [x] Create `src/web/static/index.html` with a semantic HTML5 structure containing four main layouts: Dashboard, Cache, Compiler, and Logs.
+    - [x] Create `src/web/static/index.css` defining the CSS variables (dark theme, glassmorphic accents, custom typography) and responsive layout grid.
+    - [x] Create `src/web/static/index.js` containing API client logic and state management.
+- [~] Task: Implement UI Components and Real-Time Visuals.
     - [ ] Implement log viewer panel with autoscroll, filtering (Info/Warn/Error), and dynamic styling.
     - [ ] Implement scraping control panel and progress bar with real-time ETA calculation.
     - [ ] Implement cache grid layout and gap detection viewer.
