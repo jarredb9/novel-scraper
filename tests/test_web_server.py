@@ -196,3 +196,24 @@ def test_static_assets_serving(client):
     response = client.get("/index.js")
     assert response.status_code == 200
 
+
+def test_ui_components_present(client):
+    """Test that all required UI elements are present in the served index.html."""
+    response = client.get("/")
+    assert response.status_code == 200
+    html_content = response.content.decode("utf-8")
+
+    required_ids = [
+        "btn-start",
+        "btn-stop",
+        "btn-scan-cache",
+        "btn-compile",
+        "logs-terminal",
+        "gaps-list",
+        "cache-ranges-map",
+        "progress-bar-fill"
+    ]
+    for element_id in required_ids:
+        assert f'id="{element_id}"' in html_content
+
+
