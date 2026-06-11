@@ -211,7 +211,11 @@ def test_ui_components_present(client):
         "logs-terminal",
         "gaps-list",
         "cache-ranges-map",
-        "progress-bar-fill"
+        "progress-bar-fill",
+        "btn-input-start-auto",
+        "btn-input-end-auto",
+        "btn-compile-start-auto",
+        "btn-compile-end-auto"
     ]
     for element_id in required_ids:
         assert f'id="{element_id}"' in html_content

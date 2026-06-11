@@ -87,21 +87,18 @@
                                     <label for="input-url">Landing Page / Source URL</label>
                                     <input type="url" id="input-url" placeholder="https://freewebnovel.com/some-novel.html" autocomplete="off">
                                 </div>
-                                <div class="form-group full-width">
-                                    <label for="input-scope">Scope Preset</label>
-                                    <select id="input-scope">
-                                        <option value="custom">Custom Range</option>
-                                        <option value="beg_to_x">Beginning to Chapter X</option>
-                                        <option value="x_to_end">Chapter X to End</option>
-                                        <option value="entire">Entire Novel</option>
-                                    </select>
-                                </div>
                                 <div class="form-group">
-                                    <label for="input-start">Start Chapter</label>
+                                    <div class="label-action-row">
+                                        <label for="input-start">Start Chapter</label>
+                                        <button type="button" id="btn-input-start-auto" class="pill-toggle">Beginning</button>
+                                    </div>
                                     <input type="text" id="input-start" value="1">
                                 </div>
                                 <div class="form-group">
-                                    <label for="input-end">End Chapter</label>
+                                    <div class="label-action-row">
+                                        <label for="input-end">End Chapter</label>
+                                        <button type="button" id="btn-input-end-auto" class="pill-toggle">Latest</button>
+                                    </div>
                                     <input type="text" id="input-end" value="100">
                                 </div>
                                 <div class="form-group">
@@ -249,21 +246,18 @@
                         <div class="glass-card compiler-card">
                             <h2>Compile E-Book</h2>
                             <form id="compile-form" class="form-grid">
-                                <div class="form-group full-width">
-                                    <label for="compile-scope">Scope Preset</label>
-                                    <select id="compile-scope">
-                                        <option value="custom">Custom Range</option>
-                                        <option value="beg_to_x">Beginning to Chapter X</option>
-                                        <option value="x_to_end">Chapter X to End</option>
-                                        <option value="entire">Entire Novel</option>
-                                    </select>
-                                </div>
                                 <div class="form-group">
-                                    <label for="compile-start">Start Chapter</label>
+                                    <div class="label-action-row">
+                                        <label for="compile-start">Start Chapter</label>
+                                        <button type="button" id="btn-compile-start-auto" class="pill-toggle">Beginning</button>
+                                    </div>
                                     <input type="text" id="compile-start" value="1">
                                 </div>
                                 <div class="form-group">
-                                    <label for="compile-end">End Chapter</label>
+                                    <div class="label-action-row">
+                                        <label for="compile-end">End Chapter</label>
+                                        <button type="button" id="btn-compile-end-auto" class="pill-toggle">Latest</button>
+                                    </div>
                                     <input type="text" id="compile-end" value="100">
                                 </div>
                                 <div class="form-group">

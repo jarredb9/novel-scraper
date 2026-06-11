@@ -18,7 +18,8 @@ const DOM = {
     
     // Config Form Inputs
     inputUrl: document.getElementById('input-url'),
-    inputScope: document.getElementById('input-scope'),
+    inputStartAuto: document.getElementById('btn-input-start-auto'),
+    inputEndAuto: document.getElementById('btn-input-end-auto'),
     inputStart: document.getElementById('input-start'),
     inputEnd: document.getElementById('input-end'),
     inputDelay: document.getElementById('input-delay'),
@@ -55,7 +56,8 @@ const DOM = {
     coverFileInput: document.getElementById('cover-file-input'),
     
     // Compiler
-    compileScope: document.getElementById('compile-scope'),
+    compileStartAuto: document.getElementById('btn-compile-start-auto'),
+    compileEndAuto: document.getElementById('btn-compile-end-auto'),
     compileStart: document.getElementById('compile-start'),
     compileEnd: document.getElementById('compile-end'),
     compileOutput: document.getElementById('compile-output'),
@@ -410,13 +412,21 @@ function setCoverPlaceholder() {
 function setupEventListeners() {
     // Start Scrape
     DOM.btnStart.addEventListener('click', async () => {
+        const startAuto = DOM.inputStartAuto.classList.contains('active');
+        const endAuto = DOM.inputEndAuto.classList.contains('active');
+        let scope = "custom";
+        if (startAuto && endAuto) scope = "entire";
+        else if (startAuto) scope = "beg_to_x";
+        else if (endAuto) scope = "x_to_end";
+        
         const startVal = DOM.inputStart.value.trim();
         const endVal = DOM.inputEnd.value.trim();
+        
         const payload = {
-            scope: DOM.inputScope.value,
+            scope: scope,
             url: DOM.inputUrl.value.trim() || null,
-            start: (startVal === "Beginning" || !startVal) ? null : parseInt(startVal),
-            end: (endVal === "End of Novel" || !endVal) ? null : parseInt(endVal),
+            start: startAuto ? null : parseInt(startVal),
+            end: endAuto ? null : parseInt(endVal),
             delay: parseFloat(DOM.inputDelay.value) || null,
             threads: parseInt(DOM.inputThreads.value) || null,
             format: 'both',
@@ -549,12 +559,19 @@ function setupEventListeners() {
 
     // Compile E-book
     DOM.btnCompile.addEventListener('click', async () => {
+        const startAuto = DOM.compileStartAuto.classList.contains('active');
+        const endAuto = DOM.compileEndAuto.classList.contains('active');
+        let scope = "custom";
+        if (startAuto && endAuto) scope = "entire";
+        else if (startAuto) scope = "beg_to_x";
+        else if (endAuto) scope = "x_to_end";
+        
         const startVal = DOM.compileStart.value.trim();
         const endVal = DOM.compileEnd.value.trim();
         const payload = {
-            scope: DOM.compileScope.value,
-            start: (startVal === "Beginning" || !startVal) ? null : parseInt(startVal),
-            end: (endVal === "End of Novel" || !endVal) ? null : parseInt(endVal),
+            scope: scope,
+            start: startAuto ? null : parseInt(startVal),
+            end: endAuto ? null : parseInt(endVal),
             output: DOM.compileOutput.value.trim() || 'compiled_novel',
             format: DOM.compileFormat.value
         };
@@ -614,13 +631,9 @@ function setupEventListeners() {
         });
     });
 
-    // Scope change handlers
-    DOM.inputScope.addEventListener('change', (e) => {
-        updateScopeInputs('input', e.target.value);
-    });
-    DOM.compileScope.addEventListener('change', (e) => {
-        updateScopeInputs('compile', e.target.value);
-    });
+    // Wire up pill toggles
+    setupPillToggle('input');
+    setupPillToggle('compile');
 }
 
 // 8. Utility Functions
@@ -655,41 +668,41 @@ function showToast(message, type = 'info') {
 }
 
 function updateScopeInputs(prefix, scope) {
+    // Deprecated in favor of setupPillToggle
+}
+
+function setupPillToggle(prefix) {
+    const btnStartAuto = document.getElementById(`btn-${prefix}-start-auto`);
+    const btnEndAuto = document.getElementById(`btn-${prefix}-end-auto`);
     const startInput = document.getElementById(`${prefix}-start`);
     const endInput = document.getElementById(`${prefix}-end`);
-
-    if (scope === "entire") {
-        startInput.disabled = true;
-        startInput.value = "Beginning";
-        endInput.disabled = true;
-        endInput.value = "End of Novel";
-    } else if (scope === "beg_to_x") {
-        startInput.disabled = true;
-        startInput.value = "Beginning";
-        endInput.disabled = false;
-        if (endInput.value === "End of Novel") {
-            endInput.value = "";
+    
+    let lastStartVal = "1";
+    let lastEndVal = "100";
+    
+    btnStartAuto.addEventListener('click', () => {
+        const isActive = btnStartAuto.classList.toggle('active');
+        if (isActive) {
+            lastStartVal = startInput.value;
+            startInput.value = "Beginning";
+            startInput.disabled = true;
+        } else {
+            startInput.value = lastStartVal === "Beginning" ? "1" : lastStartVal;
+            startInput.disabled = false;
+            startInput.focus();
         }
-        endInput.placeholder = "Chapter X";
-    } else if (scope === "x_to_end") {
-        startInput.disabled = false;
-        if (startInput.value === "Beginning") {
-            startInput.value = "";
+    });
+    
+    btnEndAuto.addEventListener('click', () => {
+        const isActive = btnEndAuto.classList.toggle('active');
+        if (isActive) {
+            lastEndVal = endInput.value;
+            endInput.value = "End of Novel";
+            endInput.disabled = true;
+        } else {
+            endInput.value = lastEndVal === "End of Novel" ? "100" : lastEndVal;
+            endInput.disabled = false;
+            endInput.focus();
         }
-        startInput.placeholder = "Chapter X";
-        endInput.disabled = true;
-        endInput.value = "End of Novel";
-    } else { // custom
-        startInput.disabled = false;
-        if (startInput.value === "Beginning") {
-            startInput.value = "";
-        }
-        startInput.placeholder = "Start Chapter";
-        
-        endInput.disabled = false;
-        if (endInput.value === "End of Novel") {
-            endInput.value = "";
-        }
-        endInput.placeholder = "End Chapter";
-    }
+    });
 }
