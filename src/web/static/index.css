@@ -340,6 +340,11 @@ select {
     transition: all var(--transition-fast);
 }
 
+select option {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
 input:focus,
 select:focus {
     border-color: var(--accent-color);
