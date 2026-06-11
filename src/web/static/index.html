@@ -86,20 +86,23 @@
                                 <div class="form-group full-width">
                                     <label for="input-url">Landing Page / Source URL</label>
                                     <input type="url" id="input-url" placeholder="https://freewebnovel.com/some-novel.html" autocomplete="off">
+                                    <div id="quick-links-container" class="quick-links">
+                                        <!-- Dynamic links will be rendered here -->
+                                    </div>
                                 </div>
                                 <div class="form-group">
                                     <div class="label-action-row">
                                         <label for="input-start">Start Chapter</label>
-                                        <button type="button" id="btn-input-start-auto" class="pill-toggle">Beginning</button>
+                                        <button type="button" id="btn-input-start-auto" class="pill-toggle active">Beginning</button>
                                     </div>
-                                    <input type="text" id="input-start" value="1">
+                                    <input type="text" id="input-start" value="Beginning" disabled>
                                 </div>
                                 <div class="form-group">
                                     <div class="label-action-row">
                                         <label for="input-end">End Chapter</label>
-                                        <button type="button" id="btn-input-end-auto" class="pill-toggle">Latest</button>
+                                        <button type="button" id="btn-input-end-auto" class="pill-toggle active">Latest</button>
                                     </div>
-                                    <input type="text" id="input-end" value="100">
+                                    <input type="text" id="input-end" value="End of Novel" disabled>
                                 </div>
                                 <div class="form-group">
                                     <label for="input-delay">Delay (seconds)</label>
@@ -249,16 +252,16 @@
                                 <div class="form-group">
                                     <div class="label-action-row">
                                         <label for="compile-start">Start Chapter</label>
-                                        <button type="button" id="btn-compile-start-auto" class="pill-toggle">Beginning</button>
+                                        <button type="button" id="btn-compile-start-auto" class="pill-toggle active">Beginning</button>
                                     </div>
-                                    <input type="text" id="compile-start" value="1">
+                                    <input type="text" id="compile-start" value="Beginning" disabled>
                                 </div>
                                 <div class="form-group">
                                     <div class="label-action-row">
                                         <label for="compile-end">End Chapter</label>
-                                        <button type="button" id="btn-compile-end-auto" class="pill-toggle">Latest</button>
+                                        <button type="button" id="btn-compile-end-auto" class="pill-toggle active">Latest</button>
                                     </div>
-                                    <input type="text" id="compile-end" value="100">
+                                    <input type="text" id="compile-end" value="End of Novel" disabled>
                                 </div>
                                 <div class="form-group">
                                     <label for="compile-output">Output Filename</label>

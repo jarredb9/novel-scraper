@@ -85,6 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setupEventListeners();
     scanCache();
     checkCoverExists();
+    renderQuickLinks();
 });
 
 // 1. Navigation Panel Controller
@@ -117,14 +118,31 @@ async function loadConfig() {
         
         // Populate inputs
         DOM.inputUrl.value = config.url || '';
-        DOM.inputStart.value = config.start || 1;
-        DOM.inputEnd.value = config.end || 100;
+        
+        // Initialize dataset values for boundary fields
+        DOM.inputStart.dataset.lastVal = config.start || 1;
+        DOM.inputEnd.dataset.lastVal = config.end || 100;
+        
+        if (!DOM.inputStartAuto.classList.contains('active')) {
+            DOM.inputStart.value = config.start || 1;
+        }
+        if (!DOM.inputEndAuto.classList.contains('active')) {
+            DOM.inputEnd.value = config.end || 100;
+        }
+        
         DOM.inputDelay.value = config.delay || 1.0;
         DOM.inputThreads.value = config.threads || 4;
         
         // Compiler defaults
-        DOM.compileStart.value = config.start || 1;
-        DOM.compileEnd.value = config.end || 100;
+        DOM.compileStart.dataset.lastVal = config.start || 1;
+        DOM.compileEnd.dataset.lastVal = config.end || 100;
+        
+        if (!DOM.compileStartAuto.classList.contains('active')) {
+            DOM.compileStart.value = config.start || 1;
+        }
+        if (!DOM.compileEndAuto.classList.contains('active')) {
+            DOM.compileEnd.value = config.end || 100;
+        }
         DOM.compileOutput.value = config.output || 'novel';
         if (config.format) {
             DOM.compileFormat.value = config.format;
@@ -449,6 +467,12 @@ function setupEventListeners() {
             if (!response.ok) throw new Error(resData.detail || 'Failed to start scraping');
             
             showToast('Scraping process initiated!', 'success');
+            
+            // Save successful URL to recent novels list
+            if (payload.url) {
+                addUrlToRecents(payload.url);
+            }
+            
             setEngineStatus('scraping');
             DOM.btnStart.disabled = true;
             DOM.btnStop.disabled = false;
@@ -677,17 +701,22 @@ function setupPillToggle(prefix) {
     const startInput = document.getElementById(`${prefix}-start`);
     const endInput = document.getElementById(`${prefix}-end`);
     
-    let lastStartVal = "1";
-    let lastEndVal = "100";
+    // Initialize dataset values if missing
+    if (!startInput.dataset.lastVal) {
+        startInput.dataset.lastVal = startInput.value === "Beginning" ? "1" : startInput.value;
+    }
+    if (!endInput.dataset.lastVal) {
+        endInput.dataset.lastVal = endInput.value === "End of Novel" ? "100" : endInput.value;
+    }
     
     btnStartAuto.addEventListener('click', () => {
         const isActive = btnStartAuto.classList.toggle('active');
         if (isActive) {
-            lastStartVal = startInput.value;
+            startInput.dataset.lastVal = startInput.value;
             startInput.value = "Beginning";
             startInput.disabled = true;
         } else {
-            startInput.value = lastStartVal === "Beginning" ? "1" : lastStartVal;
+            startInput.value = (startInput.dataset.lastVal === "Beginning" || !startInput.dataset.lastVal) ? "1" : startInput.dataset.lastVal;
             startInput.disabled = false;
             startInput.focus();
         }
@@ -696,13 +725,88 @@ function setupPillToggle(prefix) {
     btnEndAuto.addEventListener('click', () => {
         const isActive = btnEndAuto.classList.toggle('active');
         if (isActive) {
-            lastEndVal = endInput.value;
+            endInput.dataset.lastVal = endInput.value;
             endInput.value = "End of Novel";
             endInput.disabled = true;
         } else {
-            endInput.value = lastEndVal === "End of Novel" ? "100" : lastEndVal;
+            endInput.value = (endInput.dataset.lastVal === "End of Novel" || !endInput.dataset.lastVal) ? "100" : endInput.dataset.lastVal;
             endInput.disabled = false;
             endInput.focus();
         }
     });
+}
+
+// Render dynamic recent select novels
+function renderQuickLinks() {
+    const defaultNovel = {
+        name: "Beast Master",
+        url: "https://freewebnovel.com/the-first-legendary-beast-master.html"
+    };
+    
+    let recents = [];
+    try {
+        recents = JSON.parse(localStorage.getItem('recent_novels')) || [];
+    } catch {
+        recents = [];
+    }
+    
+    // Filter out default novel URL
+    recents = recents.filter(url => url !== defaultNovel.url);
+    
+    const items = [defaultNovel];
+    recents.slice(0, 3).forEach(url => {
+        items.push({
+            name: getNovelNameFromUrl(url),
+            url: url
+        });
+    });
+    
+    const container = document.getElementById('quick-links-container');
+    if (!container) return;
+    
+    container.innerHTML = '<span class="quick-link-label">Quick Select:</span>';
+    items.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-quick-link';
+        btn.textContent = item.name.length > 25 ? item.name.slice(0, 22) + '...' : item.name;
+        btn.title = item.url;
+        btn.addEventListener('click', () => {
+            DOM.inputUrl.value = item.url;
+            showToast(`Selected: ${item.name}`, 'info');
+        });
+        container.appendChild(btn);
+    });
+}
+
+function getNovelNameFromUrl(url) {
+    try {
+        const u = new URL(url);
+        let path = u.pathname;
+        if (path.endsWith('.html')) {
+            path = path.slice(0, -5);
+        }
+        if (path.startsWith('/')) {
+            path = path.slice(1);
+        }
+        return path.split('-')
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(' ');
+    } catch {
+        return "Custom Novel";
+    }
+}
+
+function addUrlToRecents(url) {
+    if (!url) return;
+    try {
+        let recents = JSON.parse(localStorage.getItem('recent_novels')) || [];
+        recents = recents.filter(u => u !== url);
+        recents.unshift(url);
+        recents = recents.slice(0, 5);
+        localStorage.setItem('recent_novels', JSON.stringify(recents));
+        renderQuickLinks();
+    } catch (e) {
+        console.error('Failed to save recent url:', e);
+    }
 }
