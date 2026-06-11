@@ -179,3 +179,20 @@ def test_api_download_path_traversal(client):
 
     response = client.get("/api/download/pdf?filename=../../nonexistent")
     assert response.status_code == 404
+
+
+def test_static_assets_serving(client):
+    """Test that static assets index.html, index.css, and index.js are served."""
+    # Test root path redirects/serves index.html
+    response = client.get("/")
+    assert response.status_code == 200
+    assert b"<!DOCTYPE html>" in response.content
+
+    # Test index.css
+    response = client.get("/index.css")
+    assert response.status_code == 200
+
+    # Test index.js
+    response = client.get("/index.js")
+    assert response.status_code == 200
+

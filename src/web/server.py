@@ -369,6 +369,12 @@ def create_app(args) -> FastAPI:
             file_path, filename=filename, media_type="application/pdf"
         )
 
+    # Mount static assets
+    from fastapi.staticfiles import StaticFiles
+    static_dir = os.path.join(os.path.dirname(__file__), "static")
+    os.makedirs(static_dir, exist_ok=True)
+    app.mount("/", StaticFiles(directory=static_dir, html=True), name="static")
+
     return app
 
 

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novel Scraper Dashboard</title>
+    <!-- Inter & JetBrains Mono Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="brand-name">Novel Scraper</span>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-item active" data-target="dashboard">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-target="cache">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 12A10 10 0 0112 22 10 10 0 012 12 10 10 0 0112 2A10 10 0 0122 12z" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M12 6v6l4 2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Cache Browser</span>
+                </button>
+                <button class="nav-item" data-target="compiler">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="14 2 14 8 20 8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="16" y1="13" x2="8" y2="13" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="16" y1="17" x2="8" y2="17" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="10 9 9 9 8 9" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Compiler</span>
+                </button>
+                <button class="nav-item" data-target="logs">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="4 17 10 11 14 15 20 9" stroke-linecap="round" stroke-linejoin="round"/>
+                        <polyline points="14 9 20 9 20 15" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>System Logs</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <span class="status-indicator connected"></span>
+                <span class="status-text">Connected</span>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <h1 id="page-title">Dashboard</h1>
+                <div class="quick-status">
+                    <div class="status-card">
+                        <span class="status-label">Engine Status:</span>
+                        <span id="engine-status" class="status-value idle">Idle</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Views -->
+            <div class="view-container">
+                <!-- VIEW 1: DASHBOARD -->
+                <section id="view-dashboard" class="app-view active">
+                    <div class="grid-layout">
+                        <!-- Scraping Configuration Card -->
+                        <div class="glass-card config-card">
+                            <h2>Scraper Settings</h2>
+                            <form id="config-form" class="form-grid">
+                                <div class="form-group full-width">
+                                    <label for="input-url">Landing Page / Source URL</label>
+                                    <input type="url" id="input-url" placeholder="https://freewebnovel.com/some-novel.html" autocomplete="off">
+                                </div>
+                                <div class="form-group">
+                                    <label for="input-start">Start Chapter</label>
+                                    <input type="number" id="input-start" min="1" value="1">
+                                </div>
+                                <div class="form-group">
+                                    <label for="input-end">End Chapter</label>
+                                    <input type="number" id="input-end" min="1" value="100">
+                                </div>
+                                <div class="form-group">
+                                    <label for="input-delay">Delay (seconds)</label>
+                                    <input type="number" id="input-delay" min="0" step="0.1" value="1.0">
+                                </div>
+                                <div class="form-group">
+                                    <label for="input-threads">Threads</label>
+                                    <input type="number" id="input-threads" min="1" max="16" value="4">
+                                </div>
+                                <div class="form-actions full-width">
+                                    <button type="button" id="btn-start" class="btn btn-primary">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polygon points="5 3 19 12 5 21 5 3"/>
+                                        </svg>
+                                        <span>Start Scraping</span>
+                                    </button>
+                                    <button type="button" id="btn-stop" class="btn btn-danger" disabled>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <rect x="4" y="4" width="16" height="16" rx="2"/>
+                                        </svg>
+                                        <span>Stop</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Scrape Progress Card -->
+                        <div class="glass-card progress-card">
+                            <h2>Live Status</h2>
+                            <div class="progress-details">
+                                <div class="progress-bar-container">
+                                    <div class="progress-bar-bg">
+                                        <div id="progress-bar-fill" class="progress-bar-fill" style="width: 0%"></div>
+                                    </div>
+                                    <div class="progress-percentage"><span id="progress-percent">0</span>%</div>
+                                </div>
+                                <div class="stats-grid">
+                                    <div class="stat-box">
+                                        <span class="stat-label">Cache Hits</span>
+                                        <span id="stat-hits" class="stat-number">0</span>
+                                    </div>
+                                    <div class="stat-box">
+                                        <span class="stat-label">Downloaded</span>
+                                        <span id="stat-downloaded" class="stat-number">0</span>
+                                    </div>
+                                    <div class="stat-box">
+                                        <span class="stat-label">Current Chapter</span>
+                                        <span id="stat-current" class="stat-number">-</span>
+                                    </div>
+                                    <div class="stat-box">
+                                        <span class="stat-label">Remaining / Total</span>
+                                        <span id="stat-total" class="stat-number">0 / 0</span>
+                                    </div>
+                                </div>
+                                <div class="eta-box">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="eta-icon">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <polyline points="12 6 12 12 16 14"/>
+                                    </svg>
+                                    <div>
+                                        <span class="eta-label">Estimated Time Remaining:</span>
+                                        <span id="stat-eta" class="eta-value">Calculating...</span>
+                                    </div>
+                                </div>
+                                <div id="scrape-message" class="scrape-message">
+                                    Ready to scrape. Enter chapter range and click Start.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: CACHE BROWSER -->
+                <section id="view-cache" class="app-view">
+                    <div class="grid-layout">
+                        <!-- Cache Summary & Gap Scanner -->
+                        <div class="glass-card main-cache-card">
+                            <div class="card-header-actions">
+                                <h2>Cache Scanner</h2>
+                                <button id="btn-scan-cache" class="btn btn-secondary">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                                    </svg>
+                                    <span>Scan Cache</span>
+                                </button>
+                            </div>
+                            <div class="cache-status-info">
+                                <p>Total Cached Chapters: <strong id="cache-count">0</strong></p>
+                            </div>
+                            
+                            <!-- Visual ranges block map -->
+                            <h3>Cached Chapter Map</h3>
+                            <div id="cache-ranges-map" class="cache-ranges-map">
+                                <!-- Dynamic block ranges -->
+                                <p class="placeholder-text">Scan cache to see visual representations of chapters.</p>
+                            </div>
+
+                            <!-- Missing gaps list -->
+                            <h3>Detected Missing Gaps</h3>
+                            <div class="gaps-list-wrapper">
+                                <ul id="gaps-list" class="gaps-list">
+                                    <li class="placeholder-text">No gaps detected. Scan cache first.</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Cover Art Card -->
+                        <div class="glass-card cover-card">
+                            <h2>Cover Art Management</h2>
+                            <div class="cover-preview-container">
+                                <div id="cover-preview" class="cover-preview">
+                                    <span class="cover-placeholder">No Cover Art Loaded</span>
+                                </div>
+                            </div>
+                            <div class="cover-actions">
+                                <div class="form-group">
+                                    <label for="cover-url-input">Fetch from URL</label>
+                                    <div class="input-action-group">
+                                        <input type="url" id="cover-url-input" placeholder="https://example.com/image.jpg">
+                                        <button id="btn-cover-url" class="btn btn-primary">Fetch</button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="cover-file-input" class="btn btn-secondary btn-upload-label">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+                                        </svg>
+                                        <span>Upload File</span>
+                                    </label>
+                                    <input type="file" id="cover-file-input" accept="image/jpeg,image/png" style="display:none;">
+                                </div>
+                                <div class="form-actions-row">
+                                    <button id="btn-cover-view" class="btn btn-secondary btn-small" disabled>Open Original</button>
+                                    <button id="btn-cover-clear" class="btn btn-danger btn-small" disabled>Clear Cover</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: COMPILER -->
+                <section id="view-compiler" class="app-view">
+                    <div class="single-layout">
+                        <div class="glass-card compiler-card">
+                            <h2>Compile E-Book</h2>
+                            <form id="compile-form" class="form-grid">
+                                <div class="form-group">
+                                    <label for="compile-start">Start Chapter</label>
+                                    <input type="number" id="compile-start" min="1" value="1">
+                                </div>
+                                <div class="form-group">
+                                    <label for="compile-end">End Chapter</label>
+                                    <input type="number" id="compile-end" min="1" value="100">
+                                </div>
+                                <div class="form-group">
+                                    <label for="compile-output">Output Filename</label>
+                                    <input type="text" id="compile-output" placeholder="my_novel" value="compiled_novel">
+                                </div>
+                                <div class="form-group">
+                                    <label for="compile-format">Format</label>
+                                    <select id="compile-format">
+                                        <option value="both">Both (EPUB & PDF)</option>
+                                        <option value="epub">EPUB</option>
+                                        <option value="pdf">PDF</option>
+                                    </select>
+                                </div>
+                                <div class="form-actions full-width">
+                                    <button type="button" id="btn-compile" class="btn btn-primary">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                                        </svg>
+                                        <span>Start Compilation</span>
+                                    </button>
+                                </div>
+                            </form>
+
+                            <div id="compiler-status-box" class="compiler-status-box hide">
+                                <div class="spinner-container">
+                                    <div class="spinner"></div>
+                                    <span id="compiler-status-text">Compiling e-book... Please wait.</span>
+                                </div>
+                            </div>
+
+                            <div id="download-links-card" class="download-links-card hide">
+                                <h3>Generated Files</h3>
+                                <p>Compilation complete! Download your files below:</p>
+                                <div class="download-buttons">
+                                    <a id="download-epub-link" href="#" class="btn btn-download epub hide" download>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                                        </svg>
+                                        <span>Download EPUB</span>
+                                    </a>
+                                    <a id="download-pdf-link" href="#" class="btn btn-download pdf hide" download>
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                                        </svg>
+                                        <span>Download PDF</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 4: SYSTEM LOGS -->
+                <section id="view-logs" class="app-view">
+                    <div class="single-layout">
+                        <div class="glass-card logs-card">
+                            <div class="card-header-actions">
+                                <h2>Real-time System Logs</h2>
+                                <div class="log-controls">
+                                    <div class="filter-group">
+                                        <button class="btn btn-tab btn-small active" data-filter="all">All</button>
+                                        <button class="btn btn-tab btn-small" data-filter="info">Info</button>
+                                        <button class="btn btn-tab btn-small" data-filter="warn">Warning</button>
+                                        <button class="btn btn-tab btn-small" data-filter="error">Error</button>
+                                    </div>
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="toggle-autoscroll" checked>
+                                        <span class="slider"></span>
+                                        <span class="label-text">Autoscroll</span>
+                                    </label>
+                                    <button id="btn-clear-logs" class="btn btn-secondary btn-small">Clear</button>
+                                </div>
+                            </div>
+                            <div id="logs-terminal" class="logs-terminal">
+                                <div class="log-entry system">[SYSTEM] Console logger initialized. Ready.</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="index.js"></script>
+</body>
+</html>
