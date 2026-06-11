@@ -23,7 +23,7 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Backend Setup & API Design' (Protocol in workflow.md) [b016f34]
 
 ## Phase 2: Frontend SPA & Styling
-- [ ] Task: Build Static Frontend Assets.
+- [x] Task: Build Static Frontend Assets. [c069abf]
     - [ ] Set up a static directory in `src/web/static` and configure FastAPI to serve it.
     - [ ] Create `src/web/static/index.html` with a semantic HTML5 structure containing four main layouts: Dashboard, Cache, Compiler, and Logs.
     - [ ] Create `src/web/static/index.css` defining the CSS variables (dark theme, glassmorphic accents, custom typography) and responsive layout grid.
