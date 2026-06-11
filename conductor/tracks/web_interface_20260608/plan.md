@@ -28,12 +28,12 @@
     - [x] Create `src/web/static/index.html` with a semantic HTML5 structure containing four main layouts: Dashboard, Cache, Compiler, and Logs.
     - [x] Create `src/web/static/index.css` defining the CSS variables (dark theme, glassmorphic accents, custom typography) and responsive layout grid.
     - [x] Create `src/web/static/index.js` containing API client logic and state management.
-- [~] Task: Implement UI Components and Real-Time Visuals.
-    - [ ] Implement log viewer panel with autoscroll, filtering (Info/Warn/Error), and dynamic styling.
-    - [ ] Implement scraping control panel and progress bar with real-time ETA calculation.
-    - [ ] Implement cache grid layout and gap detection viewer.
-    - [ ] Implement compilation trigger and download links for generated PDF/EPUB files.
-    - [ ] Add premium visual touches: hover transitions, glassmorphism cards, micro-animations on buttons.
+- [x] Task: Implement UI Components and Real-Time Visuals. [4de7bed]
+    - [x] Implement log viewer panel with autoscroll, filtering (Info/Warn/Error), and dynamic styling.
+    - [x] Implement scraping control panel and progress bar with real-time ETA calculation.
+    - [x] Implement cache grid layout and gap detection viewer.
+    - [x] Implement compilation trigger and download links for generated PDF/EPUB files.
+    - [x] Add premium visual touches: hover transitions, glassmorphism cards, micro-animations on buttons.
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Frontend SPA & Styling' (Protocol in workflow.md)
 
 ## Phase 3: Integration, E2E Testing & Polish
