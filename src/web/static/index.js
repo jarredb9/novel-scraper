@@ -224,11 +224,8 @@ function handleStatusUpdate(data) {
         updateProgress();
     } 
     else if (event === 'hit') {
-        currentScrapeSession.hits++;
-        DOM.statHits.textContent = currentScrapeSession.hits;
         DOM.statCurrent.textContent = chapter;
         DOM.scrapeMessage.textContent = `Cache hit for Chapter ${chapter}`;
-        updateProgress();
     } 
     else if (event === 'error') {
         DOM.scrapeMessage.textContent = `Error at Chapter ${chapter}: ${message}`;
