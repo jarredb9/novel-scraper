@@ -87,13 +87,22 @@
                                     <label for="input-url">Landing Page / Source URL</label>
                                     <input type="url" id="input-url" placeholder="https://freewebnovel.com/some-novel.html" autocomplete="off">
                                 </div>
+                                <div class="form-group full-width">
+                                    <label for="input-scope">Scope Preset</label>
+                                    <select id="input-scope">
+                                        <option value="custom">Custom Range</option>
+                                        <option value="beg_to_x">Beginning to Chapter X</option>
+                                        <option value="x_to_end">Chapter X to End</option>
+                                        <option value="entire">Entire Novel</option>
+                                    </select>
+                                </div>
                                 <div class="form-group">
                                     <label for="input-start">Start Chapter</label>
-                                    <input type="number" id="input-start" min="1" value="1">
+                                    <input type="text" id="input-start" value="1">
                                 </div>
                                 <div class="form-group">
                                     <label for="input-end">End Chapter</label>
-                                    <input type="number" id="input-end" min="1" value="100">
+                                    <input type="text" id="input-end" value="100">
                                 </div>
                                 <div class="form-group">
                                     <label for="input-delay">Delay (seconds)</label>
@@ -240,13 +249,22 @@
                         <div class="glass-card compiler-card">
                             <h2>Compile E-Book</h2>
                             <form id="compile-form" class="form-grid">
+                                <div class="form-group full-width">
+                                    <label for="compile-scope">Scope Preset</label>
+                                    <select id="compile-scope">
+                                        <option value="custom">Custom Range</option>
+                                        <option value="beg_to_x">Beginning to Chapter X</option>
+                                        <option value="x_to_end">Chapter X to End</option>
+                                        <option value="entire">Entire Novel</option>
+                                    </select>
+                                </div>
                                 <div class="form-group">
                                     <label for="compile-start">Start Chapter</label>
-                                    <input type="number" id="compile-start" min="1" value="1">
+                                    <input type="text" id="compile-start" value="1">
                                 </div>
                                 <div class="form-group">
                                     <label for="compile-end">End Chapter</label>
-                                    <input type="number" id="compile-end" min="1" value="100">
+                                    <input type="text" id="compile-end" value="100">
                                 </div>
                                 <div class="form-group">
                                     <label for="compile-output">Output Filename</label>

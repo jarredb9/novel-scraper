@@ -18,6 +18,7 @@ const DOM = {
     
     // Config Form Inputs
     inputUrl: document.getElementById('input-url'),
+    inputScope: document.getElementById('input-scope'),
     inputStart: document.getElementById('input-start'),
     inputEnd: document.getElementById('input-end'),
     inputDelay: document.getElementById('input-delay'),
@@ -54,6 +55,7 @@ const DOM = {
     coverFileInput: document.getElementById('cover-file-input'),
     
     // Compiler
+    compileScope: document.getElementById('compile-scope'),
     compileStart: document.getElementById('compile-start'),
     compileEnd: document.getElementById('compile-end'),
     compileOutput: document.getElementById('compile-output'),
@@ -408,10 +410,13 @@ function setCoverPlaceholder() {
 function setupEventListeners() {
     // Start Scrape
     DOM.btnStart.addEventListener('click', async () => {
+        const startVal = DOM.inputStart.value.trim();
+        const endVal = DOM.inputEnd.value.trim();
         const payload = {
+            scope: DOM.inputScope.value,
             url: DOM.inputUrl.value.trim() || null,
-            start: parseInt(DOM.inputStart.value) || null,
-            end: parseInt(DOM.inputEnd.value) || null,
+            start: (startVal === "Beginning" || !startVal) ? null : parseInt(startVal),
+            end: (endVal === "End of Novel" || !endVal) ? null : parseInt(endVal),
             delay: parseFloat(DOM.inputDelay.value) || null,
             threads: parseInt(DOM.inputThreads.value) || null,
             format: 'both',
@@ -544,9 +549,12 @@ function setupEventListeners() {
 
     // Compile E-book
     DOM.btnCompile.addEventListener('click', async () => {
+        const startVal = DOM.compileStart.value.trim();
+        const endVal = DOM.compileEnd.value.trim();
         const payload = {
-            start: parseInt(DOM.compileStart.value) || null,
-            end: parseInt(DOM.compileEnd.value) || null,
+            scope: DOM.compileScope.value,
+            start: (startVal === "Beginning" || !startVal) ? null : parseInt(startVal),
+            end: (endVal === "End of Novel" || !endVal) ? null : parseInt(endVal),
             output: DOM.compileOutput.value.trim() || 'compiled_novel',
             format: DOM.compileFormat.value
         };
@@ -605,6 +613,14 @@ function setupEventListeners() {
             applyLogFilter(filter);
         });
     });
+
+    // Scope change handlers
+    DOM.inputScope.addEventListener('change', (e) => {
+        updateScopeInputs('input', e.target.value);
+    });
+    DOM.compileScope.addEventListener('change', (e) => {
+        updateScopeInputs('compile', e.target.value);
+    });
 }
 
 // 8. Utility Functions
@@ -636,4 +652,44 @@ function showToast(message, type = 'info') {
         toast.style.transform = 'translateY(10px)';
         setTimeout(() => toast.remove(), 300);
     }, 4000);
+}
+
+function updateScopeInputs(prefix, scope) {
+    const startInput = document.getElementById(`${prefix}-start`);
+    const endInput = document.getElementById(`${prefix}-end`);
+
+    if (scope === "entire") {
+        startInput.disabled = true;
+        startInput.value = "Beginning";
+        endInput.disabled = true;
+        endInput.value = "End of Novel";
+    } else if (scope === "beg_to_x") {
+        startInput.disabled = true;
+        startInput.value = "Beginning";
+        endInput.disabled = false;
+        if (endInput.value === "End of Novel") {
+            endInput.value = "";
+        }
+        endInput.placeholder = "Chapter X";
+    } else if (scope === "x_to_end") {
+        startInput.disabled = false;
+        if (startInput.value === "Beginning") {
+            startInput.value = "";
+        }
+        startInput.placeholder = "Chapter X";
+        endInput.disabled = true;
+        endInput.value = "End of Novel";
+    } else { // custom
+        startInput.disabled = false;
+        if (startInput.value === "Beginning") {
+            startInput.value = "";
+        }
+        startInput.placeholder = "Start Chapter";
+        
+        endInput.disabled = false;
+        if (endInput.value === "End of Novel") {
+            endInput.value = "";
+        }
+        endInput.placeholder = "End Chapter";
+    }
 }

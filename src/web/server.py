@@ -44,6 +44,7 @@ class CoverUrlPayload(BaseModel):
 
 
 class CompilePayload(BaseModel):
+    scope: Optional[str] = "custom"
     start: Optional[int] = None
     end: Optional[int] = None
     delay: Optional[float] = None
@@ -55,7 +56,7 @@ class CompilePayload(BaseModel):
 
 
 def create_app(args) -> FastAPI:
-    """Create the FastAPI app instance."""
+    # Store configurations in app state
     app = FastAPI(title="Novel Scraper Web Interface")
 
     # Store configurations in app state
@@ -181,12 +182,34 @@ def create_app(args) -> FastAPI:
         
         cfg = app.state.config
         
-        start_val = (
-            payload.start if payload.start is not None else cfg["start"]
+        scope_val = payload.scope if payload.scope else "custom"
+        url_val = (
+            payload.url if payload.url is not None else cfg["url"]
         )
-        end_val = (
-            payload.end if payload.end is not None else cfg["end"]
-        )
+        
+        if scope_val == "entire":
+            start_val = None
+            end_val = None
+        elif scope_val == "beg_to_x":
+            start_val = None
+            end_val = payload.end if payload.end is not None else cfg["end"]
+        elif scope_val == "x_to_end":
+            start_val = payload.start if payload.start is not None else cfg["start"]
+            end_val = None
+        else:
+            start_val = (
+                payload.start if payload.start is not None else cfg["start"]
+            )
+            end_val = (
+                payload.end if payload.end is not None else cfg["end"]
+            )
+            
+        if not url_val and (start_val is None or end_val is None):
+            raise HTTPException(
+                status_code=400,
+                detail="A landing page URL is required when using open-ended ranges or entire novel preset"
+            )
+            
         delay_val = (
             payload.delay if payload.delay is not None else cfg["delay"]
         )
@@ -201,9 +224,6 @@ def create_app(args) -> FastAPI:
         )
         format_val = (
             payload.format if payload.format is not None else cfg["format"]
-        )
-        url_val = (
-            payload.url if payload.url is not None else cfg["url"]
         )
 
         def run_scrape():
@@ -278,13 +298,32 @@ def create_app(args) -> FastAPI:
     def compile_chapters(payload: CompilePayload):
         cfg = app.state.config
         
-        # Merge payload values into orchestrator execution
-        start_val = (
-            payload.start if payload.start is not None else cfg["start"]
-        )
-        end_val = (
-            payload.end if payload.end is not None else cfg["end"]
-        )
+        scope_val = payload.scope if payload.scope else "custom"
+        
+        if scope_val == "entire":
+            start_val = None
+            end_val = None
+        elif scope_val == "beg_to_x":
+            start_val = None
+            end_val = payload.end if payload.end is not None else cfg["end"]
+        elif scope_val == "x_to_end":
+            start_val = payload.start if payload.start is not None else cfg["start"]
+            end_val = None
+        else:
+            start_val = (
+                payload.start if payload.start is not None else cfg["start"]
+            )
+            end_val = (
+                payload.end if payload.end is not None else cfg["end"]
+            )
+            
+        if start_val is None or end_val is None:
+            chapters = get_cached_chapters(cfg["cache_dir"])
+            if start_val is None:
+                start_val = min(chapters) if chapters else 1
+            if end_val is None:
+                end_val = max(chapters) if chapters else 1
+                
         delay_val = (
             payload.delay if payload.delay is not None else cfg["delay"]
         )

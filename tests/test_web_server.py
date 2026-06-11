@@ -217,3 +217,38 @@ def test_ui_components_present(client):
         assert f'id="{element_id}"' in html_content
 
 
+def test_api_compile_scope_presets(client, monkeypatch):
+    """Test that compile endpoint resolves scope presets to cache bounds correctly."""
+    resolved_ranges = []
+
+    def mock_run_orchestrator(**kwargs):
+        resolved_ranges.append((kwargs.get("start"), kwargs.get("end")))
+
+    monkeypatch.setattr(
+        "src.web.server.run_orchestrator", mock_run_orchestrator
+    )
+
+    # Populate cache directory with dummy chapters
+    os.makedirs("./test_web_cache", exist_ok=True)
+    with open("./test_web_cache/chapter_800.html", "w", encoding="utf-8") as f:
+        f.write("Ch 800")
+    with open("./test_web_cache/chapter_805.html", "w", encoding="utf-8") as f:
+        f.write("Ch 805")
+
+    # 1. Entire scope
+    response = client.post("/api/compile", json={"scope": "entire", "format": "epub"})
+    assert response.status_code == 200
+    assert resolved_ranges[-1] == (800, 805)
+
+    # 2. Beginning to X scope
+    response = client.post("/api/compile", json={"scope": "beg_to_x", "end": 803, "format": "epub"})
+    assert response.status_code == 200
+    assert resolved_ranges[-1] == (800, 803)
+
+    # 3. X to End scope
+    response = client.post("/api/compile", json={"scope": "x_to_end", "start": 802, "format": "epub"})
+    assert response.status_code == 200
+    assert resolved_ranges[-1] == (802, 805)
+
+
+
