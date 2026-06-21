@@ -45,7 +45,7 @@
     - [x] Run all unit tests and ensure overall coverage remains >80%.
     - [x] Perform linting and formatting checks.
     - [x] Document CLI web options in the main `README.md`.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Integration, E2E Testing & Polish' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Integration, E2E Testing & Polish' (Protocol in workflow.md) [3cb5bd9]
 
 ## Phase: Review Fixes
 - [x] Task: Apply review suggestions [7135019]
