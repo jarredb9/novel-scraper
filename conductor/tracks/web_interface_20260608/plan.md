@@ -34,17 +34,17 @@
     - [x] Implement cache grid layout and gap detection viewer.
     - [x] Implement compilation trigger and download links for generated PDF/EPUB files.
     - [x] Add premium visual touches: hover transitions, glassmorphism cards, micro-animations on buttons.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: Frontend SPA & Styling' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: Frontend SPA & Styling' (Protocol in workflow.md)
 
 ## Phase 3: Integration, E2E Testing & Polish
 - [ ] Task: E2E Integration and Bug Fixing.
     - [ ] Test running the full scraper via the Web UI and verify that progress, cached hits, and downloads match CLI outputs.
     - [ ] Test cover art updates from the Web UI and confirm cached files are updated.
     - [ ] Verify EPUB/PDF file generation and download from the browser.
-- [ ] Task: Quality Gates and Final Review.
-    - [ ] Run all unit tests and ensure overall coverage remains >80%.
-    - [ ] Perform linting and formatting checks.
-    - [ ] Document CLI web options in the main `README.md`.
+- [x] Task: Quality Gates and Final Review. [f192dfb, 466ab42]
+    - [x] Run all unit tests and ensure overall coverage remains >80%.
+    - [x] Perform linting and formatting checks.
+    - [x] Document CLI web options in the main `README.md`.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Integration, E2E Testing & Polish' (Protocol in workflow.md)
 
 ## Phase: Review Fixes
