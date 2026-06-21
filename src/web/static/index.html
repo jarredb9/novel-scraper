@@ -182,12 +182,23 @@
                         <div class="glass-card main-cache-card">
                             <div class="card-header-actions">
                                 <h2>Cache Scanner</h2>
-                                <button id="btn-scan-cache" class="btn btn-secondary">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-                                    </svg>
-                                    <span>Scan Cache</span>
-                                </button>
+                                <div class="actions-group">
+                                    <button id="btn-scan-cache" class="btn btn-secondary">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                                        </svg>
+                                        <span>Scan Cache</span>
+                                    </button>
+                                    <button id="btn-clear-cache" class="btn btn-danger">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="3 6 5 6 21 6"/>
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                            <line x1="10" y1="11" x2="10" y2="17"/>
+                                            <line x1="14" y1="11" x2="14" y2="17"/>
+                                        </svg>
+                                        <span>Clear Cache</span>
+                                    </button>
+                                </div>
                             </div>
                             <div class="cache-status-info">
                                 <p>Total Cached Chapters: <strong id="cache-count">0</strong></p>
@@ -245,7 +256,7 @@
 
                 <!-- VIEW 3: COMPILER -->
                 <section id="view-compiler" class="app-view">
-                    <div class="single-layout">
+                    <div class="grid-layout">
                         <div class="glass-card compiler-card">
                             <h2>Compile E-Book</h2>
                             <form id="compile-form" class="form-grid">
@@ -309,6 +320,43 @@
                                         <span>Download PDF</span>
                                     </a>
                                 </div>
+                            </div>
+                        </div>
+
+                        <div class="glass-card marketing-card">
+                            <h2>Marketing & Ad Filters</h2>
+                            <p class="section-description">Manage phrases and regex patterns that are automatically stripped from chapter text during compilation.</p>
+                            
+                            <!-- Add Custom Pattern Form -->
+                            <div class="add-pattern-form">
+                                <label for="input-custom-pattern">Add Custom Regex / Phrase</label>
+                                <div class="input-action-group">
+                                    <input type="text" id="input-custom-pattern" placeholder="e.g. sponsor.*link or sponsor text" autocomplete="off">
+                                    <button type="button" id="btn-add-pattern" class="btn btn-primary">Add</button>
+                                </div>
+                            </div>
+
+                            <!-- Custom Patterns List -->
+                            <div class="patterns-list-container">
+                                <h3>Custom Filters</h3>
+                                <ul id="custom-patterns-list" class="patterns-list">
+                                    <li class="placeholder-text">No custom ad filters added yet.</li>
+                                </ul>
+                            </div>
+
+                            <!-- Built-in Filters (Read-only collapsible) -->
+                            <div class="builtin-patterns-container">
+                                <details class="custom-details">
+                                    <summary>View Built-in Filtering Rules (<span id="builtin-count">0</span>)</summary>
+                                    <div class="details-content">
+                                        <h4>Boilerplate Regex Rules</h4>
+                                        <ul id="builtin-boilerplate-list" class="badge-list">
+                                        </ul>
+                                        <h4>Branding Sentence Checkers</h4>
+                                        <ul id="builtin-branding-list" class="badge-list">
+                                        </ul>
+                                    </div>
+                                </details>
                             </div>
                         </div>
                     </div>

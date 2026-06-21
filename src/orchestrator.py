@@ -339,7 +339,11 @@ def run_orchestrator(
         )
 
     # Wrap the chapter iteration in a tqdm progress bar
-    pbar = tqdm(all_chap_nums, desc="Compiling Novel")
+    pbar = tqdm(
+        all_chap_nums,
+        desc="Compiling Novel",
+        disable=(status_callback is not None)
+    )
     has_update = hasattr(pbar, "update")
     has_close = hasattr(pbar, "close")
 

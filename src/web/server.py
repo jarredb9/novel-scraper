@@ -9,7 +9,7 @@ import shutil
 import logging
 import asyncio
 import webbrowser
-from typing import Optional
+from typing import Optional, List
 from pydantic import BaseModel
 from fastapi import (
     FastAPI,
@@ -55,6 +55,10 @@ class CompilePayload(BaseModel):
     url: Optional[str] = None
 
 
+class PatternsPayload(BaseModel):
+    patterns: List[str]
+
+
 def create_app(args) -> FastAPI:
     # Store configurations in app state
     app = FastAPI(title="Novel Scraper Web Interface")
@@ -87,6 +91,31 @@ def create_app(args) -> FastAPI:
             "cached_chapters": chapters,
             "gaps": [[g[0], g[1]] for g in gaps]
         }
+
+    @app.delete("/api/cache/clear")
+    def clear_cache() -> dict:
+        """Clear all cached chapter HTML files.
+
+        Returns:
+            dict: Success status and deleted count.
+        """
+        cache_dir = app.state.config["cache_dir"]
+        if os.path.exists(cache_dir):
+            import re
+            pattern = re.compile(r"^chapter_\d+\.html$")
+            deleted_count = 0
+            for filename in os.listdir(cache_dir):
+                file_path = os.path.join(cache_dir, filename)
+                if os.path.isfile(file_path) and pattern.match(filename):
+                    try:
+                        os.remove(file_path)
+                        deleted_count += 1
+                    except Exception as e:
+                        logger.warning(
+                            f"Failed to delete {filename}: {str(e)}"
+                        )
+            return {"success": True, "deleted_count": deleted_count}
+        return {"success": False, "deleted_count": 0}
 
     @app.get("/api/cover")
     def get_cover():
@@ -160,8 +189,11 @@ def create_app(args) -> FastAPI:
 
     # Scrape configuration / status state variables
     app.state.scrape_in_progress = False
+    app.state.scrape_cancelled = False
 
     def web_status_callback(chapter_num: int, event_type: str, message: str):
+        if app.state.scrape_cancelled:
+            raise RuntimeError("Scrape stopped by user")
         payload = {
             "type": "status",
             "chapter": chapter_num,
@@ -170,6 +202,20 @@ def create_app(args) -> FastAPI:
         }
         for q in app.state.listeners:
             q.put_nowait(payload)
+
+    @app.post("/api/scrape/stop")
+    def stop_scraping() -> dict:
+        """Stop the active scraping process.
+
+        Returns:
+            dict: Success status.
+        """
+        if not app.state.scrape_in_progress:
+            raise HTTPException(
+                status_code=400, detail="No scraping process in progress"
+            )
+        app.state.scrape_cancelled = True
+        return {"success": True}
 
     @app.post("/api/scrape/start")
     def start_scraping(
@@ -180,6 +226,7 @@ def create_app(args) -> FastAPI:
                 status_code=400, detail="Scraping already in progress"
             )
         
+        app.state.scrape_cancelled = False
         cfg = app.state.config
         
         scope_val = payload.scope if payload.scope else "custom"
@@ -243,8 +290,35 @@ def create_app(args) -> FastAPI:
                     ad_patterns=cfg["ad_patterns"],
                     status_callback=web_status_callback
                 )
+                if not app.state.scrape_cancelled:
+                    payload = {
+                        "type": "status",
+                        "chapter": 0,
+                        "event": "complete",
+                        "message": "Scrape job completed successfully!"
+                    }
+                    for q in app.state.listeners:
+                        q.put_nowait(payload)
             except Exception as e:
                 logger.error(f"Scraping error: {str(e)}")
+                if app.state.scrape_cancelled:
+                    payload = {
+                        "type": "status",
+                        "chapter": 0,
+                        "event": "stopped",
+                        "message": "Scraping process stopped by user."
+                    }
+                    for q in app.state.listeners:
+                        q.put_nowait(payload)
+                else:
+                    payload = {
+                        "type": "status",
+                        "chapter": 0,
+                        "event": "error",
+                        "message": f"Scraping error: {str(e)}"
+                    }
+                    for q in app.state.listeners:
+                        q.put_nowait(payload)
             finally:
                 app.state.scrape_in_progress = False
 
@@ -362,6 +436,40 @@ def create_app(args) -> FastAPI:
             raise HTTPException(
                 status_code=500, detail=f"Compilation error: {str(e)}"
             )
+
+    @app.get("/api/sanitizer/patterns")
+    def get_sanitizer_patterns() -> dict:
+        """Retrieve default and custom ad/branding filtering rules.
+
+        Returns:
+            dict: Default boilerplate rules, branding rules, and custom rules.
+        """
+        from src.sanitizer import ContentSanitizer
+        san = ContentSanitizer()
+        custom = app.state.config["ad_patterns"]
+        if custom is None:
+            custom = []
+        return {
+            "default_boilerplate": san.boilerplate_patterns,
+            "default_branding": san.branding_templates,
+            "custom": custom
+        }
+
+    @app.post("/api/sanitizer/patterns")
+    def update_sanitizer_patterns(payload: PatternsPayload) -> dict:
+        """Update custom ad/branding filter patterns.
+
+        Args:
+            payload (PatternsPayload): Payload containing the new custom patterns list.
+
+        Returns:
+            dict: Success status and updated custom patterns list.
+        """
+        app.state.config["ad_patterns"] = payload.patterns
+        return {
+            "success": True,
+            "custom": app.state.config["ad_patterns"]
+        }
 
     @app.get("/api/download/epub")
     def download_epub(

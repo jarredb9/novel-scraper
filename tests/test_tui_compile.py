@@ -93,21 +93,21 @@ def test_tui_compile_scope_toggles():
 
             # 2. Beginning to Chapter X
             scope_select.value = "beg_to_x"
-            await pilot.pause(0.05)
+            await pilot.pause()
             assert start_input.disabled is True
             assert start_input.value == "Beginning"
             assert end_input.disabled is False
 
             # 3. Chapter X to End
             scope_select.value = "x_to_end"
-            await pilot.pause(0.05)
+            await pilot.pause()
             assert start_input.disabled is False
             assert end_input.disabled is True
             assert end_input.value == "End of Novel"
 
             # 4. Entire Novel
             scope_select.value = "entire"
-            await pilot.pause(0.05)
+            await pilot.pause()
             assert start_input.disabled is True
             assert start_input.value == "Beginning"
             assert end_input.disabled is True
@@ -115,7 +115,7 @@ def test_tui_compile_scope_toggles():
 
             # 5. Back to Custom
             scope_select.value = "custom"
-            await pilot.pause(0.05)
+            await pilot.pause()
             assert start_input.disabled is False
             assert start_input.value == ""
             assert end_input.disabled is False

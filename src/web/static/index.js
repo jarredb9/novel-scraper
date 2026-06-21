@@ -1,10 +1,12 @@
 // Global State
 let config = {};
 let eventSource = null;
+let customPatterns = [];
 let currentScrapeSession = {
     total: 0,
     downloaded: 0,
     hits: 0,
+    initialHits: 0,
     startTime: null
 };
 
@@ -29,6 +31,7 @@ const DOM = {
     btnStart: document.getElementById('btn-start'),
     btnStop: document.getElementById('btn-stop'),
     btnScanCache: document.getElementById('btn-scan-cache'),
+    btnClearCache: document.getElementById('btn-clear-cache'),
     btnCoverUrl: document.getElementById('btn-cover-url'),
     btnCoverView: document.getElementById('btn-cover-view'),
     btnCoverClear: document.getElementById('btn-cover-clear'),
@@ -67,6 +70,12 @@ const DOM = {
     downloadLinksCard: document.getElementById('download-links-card'),
     downloadEpubLink: document.getElementById('download-epub-link'),
     downloadPdfLink: document.getElementById('download-pdf-link'),
+    inputCustomPattern: document.getElementById('input-custom-pattern'),
+    btnAddPattern: document.getElementById('btn-add-pattern'),
+    customPatternsList: document.getElementById('custom-patterns-list'),
+    builtinBoilerplateList: document.getElementById('builtin-boilerplate-list'),
+    builtinBrandingList: document.getElementById('builtin-branding-list'),
+    builtinCount: document.getElementById('builtin-count'),
     
     // Logs
     logsTerminal: document.getElementById('logs-terminal'),
@@ -86,6 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
     scanCache();
     checkCoverExists();
     renderQuickLinks();
+    loadSanitizerPatterns();
 });
 
 // 1. Navigation Panel Controller
@@ -196,6 +206,7 @@ function handleStatusUpdate(data) {
         currentScrapeSession.total = chapter;
         currentScrapeSession.downloaded = 0;
         currentScrapeSession.hits = 0;
+        currentScrapeSession.initialHits = 0;
         currentScrapeSession.startTime = Date.now();
         
         DOM.btnStart.disabled = true;
@@ -212,8 +223,8 @@ function handleStatusUpdate(data) {
         DOM.scrapeMessage.textContent = 'Initializing scraping pipeline...';
     } 
     else if (event === 'initial_hits') {
-        currentScrapeSession.hits = chapter;
-        DOM.statHits.textContent = chapter;
+        currentScrapeSession.initialHits = chapter;
+        DOM.statHits.textContent = '0';
         updateProgress();
     } 
     else if (event === 'success') {
@@ -224,8 +235,11 @@ function handleStatusUpdate(data) {
         updateProgress();
     } 
     else if (event === 'hit') {
+        currentScrapeSession.hits++;
+        DOM.statHits.textContent = currentScrapeSession.hits;
         DOM.statCurrent.textContent = chapter;
         DOM.scrapeMessage.textContent = `Cache hit for Chapter ${chapter}`;
+        updateProgress();
     } 
     else if (event === 'error') {
         DOM.scrapeMessage.textContent = `Error at Chapter ${chapter}: ${message}`;
@@ -234,6 +248,7 @@ function handleStatusUpdate(data) {
     else if (event === 'complete') {
         DOM.btnStart.disabled = false;
         DOM.btnStop.disabled = true;
+        DOM.btnStop.querySelector('span').textContent = 'Stop';
         setEngineStatus('idle');
         DOM.scrapeMessage.textContent = 'Scrape job completed successfully!';
         DOM.statEta.textContent = 'Done';
@@ -243,6 +258,7 @@ function handleStatusUpdate(data) {
     else if (event === 'stopped') {
         DOM.btnStart.disabled = false;
         DOM.btnStop.disabled = true;
+        DOM.btnStop.querySelector('span').textContent = 'Stop';
         setEngineStatus('idle');
         DOM.scrapeMessage.textContent = 'Scraping process stopped by user.';
         DOM.statEta.textContent = 'Stopped';
@@ -268,7 +284,7 @@ function updateProgress() {
         const elapsedSeconds = (Date.now() - currentScrapeSession.startTime) / 1000;
         const avgSecondsPerDownload = elapsedSeconds / activeDownloads;
         
-        const remainingDownloads = total - processed;
+        const remainingDownloads = total - currentScrapeSession.initialHits - activeDownloads;
         if (remainingDownloads <= 0) {
             DOM.statEta.textContent = 'Done';
         } else {
@@ -480,25 +496,42 @@ function setupEventListeners() {
 
     // Stop Scrape
     DOM.btnStop.addEventListener('click', async () => {
-        // Since orchestrator doesn't support an explicit stop endpoint currently,
-        // we can trigger cancellation or wait for implementation.
-        // For standard setup, we can request a stop. Let's make an API call to a stop endpoint, or if not present, simulated.
-        // Wait, does server.py have a stop endpoint? Looking at server.py, it does NOT have a stop API.
-        // Wait, how does it handle stops? Let's check: in TUI we just exit or cancel.
-        // Let's implement a stop simulation or gracefully show it.
-        // Wait, to keep interface robust, if they click Stop we can notify them that stopping is handled in terminal or we could support it.
-        // Let's check server.py again. In server.py, we only have start. If start is running, we cannot stop it via API directly unless we have a cancellation token.
-        // Let's just disable buttons and show message. Or we can add an endpoint if needed, but since we are not changing backend server unless required, we can just show a message.
-        // Let's check if the backend has any way to cancel. No, the orchestrator run_orchestrator executes synchronously inside the thread pool executor.
-        // So clicking "Stop" is disabled or we mock its state. Let's just alert the user or disable it for now.
-        // Wait, let's keep it safe. If they try to stop:
-        showToast('Stopping is not directly supported without server restart. Please close server to kill process.', 'info');
+        try {
+            DOM.btnStop.disabled = true;
+            DOM.btnStop.querySelector('span').textContent = 'Stopping...';
+            
+            const response = await fetch('/api/scrape/stop', { method: 'POST' });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.detail || 'Failed to stop scraping');
+            
+            showToast('Stopping scraping process...', 'info');
+        } catch (err) {
+            showToast(err.message, 'error');
+            DOM.btnStop.disabled = false;
+            DOM.btnStop.querySelector('span').textContent = 'Stop';
+        }
     });
 
     // Scan Cache Trigger
     DOM.btnScanCache.addEventListener('click', () => {
         scanCache();
         showToast('Cache scanning complete.', 'success');
+    });
+
+    // Clear Cache Trigger
+    DOM.btnClearCache.addEventListener('click', async () => {
+        if (!confirm('Are you sure you want to delete all cached chapters? This action cannot be undone.')) return;
+        
+        try {
+            const res = await fetch('/api/cache/clear', { method: 'DELETE' });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || 'Failed to clear cache');
+            
+            showToast(`Cache cleared successfully. Deleted ${data.deleted_count || 0} chapter files.`, 'success');
+            scanCache();
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
     });
 
     // Cover Fetch via URL
@@ -655,6 +688,15 @@ function setupEventListeners() {
     // Wire up pill toggles
     setupPillToggle('input');
     setupPillToggle('compile');
+
+    // Wire up marketing phrases event listeners
+    DOM.btnAddPattern.addEventListener('click', addCustomPattern);
+    DOM.inputCustomPattern.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addCustomPattern();
+        }
+    });
 }
 
 // 8. Utility Functions
@@ -806,4 +848,115 @@ function addUrlToRecents(url) {
     } catch (e) {
         console.error('Failed to save recent url:', e);
     }
+}
+
+// 9. Marketing & Ad Filters Functions
+async function loadSanitizerPatterns() {
+    try {
+        const response = await fetch('/api/sanitizer/patterns');
+        if (!response.ok) throw new Error('Failed to load filter patterns');
+        const data = await response.json();
+        
+        customPatterns = data.custom || [];
+        
+        // Render custom patterns
+        renderCustomPatterns();
+        
+        // Render built-in counts and lists
+        const bpCount = data.default_boilerplate ? data.default_boilerplate.length : 0;
+        const brCount = data.default_branding ? data.default_branding.length : 0;
+        DOM.builtinCount.textContent = bpCount + brCount;
+        
+        DOM.builtinBoilerplateList.innerHTML = '';
+        if (data.default_boilerplate && data.default_boilerplate.length > 0) {
+            data.default_boilerplate.forEach(rule => {
+                const li = document.createElement('li');
+                li.className = 'badge-item';
+                li.textContent = rule;
+                DOM.builtinBoilerplateList.appendChild(li);
+            });
+        } else {
+            DOM.builtinBoilerplateList.innerHTML = '<li class="placeholder-text">None</li>';
+        }
+        
+        DOM.builtinBrandingList.innerHTML = '';
+        if (data.default_branding && data.default_branding.length > 0) {
+            data.default_branding.forEach(rule => {
+                const li = document.createElement('li');
+                li.className = 'badge-item';
+                li.textContent = rule;
+                DOM.builtinBrandingList.appendChild(li);
+            });
+        } else {
+            DOM.builtinBrandingList.innerHTML = '<li class="placeholder-text">None</li>';
+        }
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+function renderCustomPatterns() {
+    DOM.customPatternsList.innerHTML = '';
+    if (customPatterns.length === 0) {
+        DOM.customPatternsList.innerHTML = '<li class="placeholder-text">No custom ad filters added yet.</li>';
+        return;
+    }
+    
+    customPatterns.forEach((pattern, index) => {
+        const li = document.createElement('li');
+        li.className = 'pattern-item';
+        
+        const textSpan = document.createElement('span');
+        textSpan.className = 'pattern-text';
+        textSpan.textContent = pattern;
+        
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-delete-pattern';
+        btn.title = 'Remove filter';
+        btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
+        btn.addEventListener('click', () => deleteCustomPattern(index));
+        
+        li.appendChild(textSpan);
+        li.appendChild(btn);
+        DOM.customPatternsList.appendChild(li);
+    });
+}
+
+async function saveCustomPatterns() {
+    try {
+        const response = await fetch('/api/sanitizer/patterns', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ patterns: customPatterns })
+        });
+        if (!response.ok) {
+            const data = await response.json();
+            throw new Error(data.detail || 'Failed to save filters');
+        }
+        showToast('Filter patterns updated successfully!', 'success');
+        renderCustomPatterns();
+    } catch (err) {
+        showToast(err.message, 'error');
+    }
+}
+
+function addCustomPattern() {
+    const val = DOM.inputCustomPattern.value.trim();
+    if (!val) {
+        showToast('Please enter a pattern or phrase to filter.', 'error');
+        return;
+    }
+    if (customPatterns.includes(val)) {
+        showToast('This filter pattern already exists.', 'error');
+        return;
+    }
+    customPatterns.push(val);
+    DOM.inputCustomPattern.value = '';
+    saveCustomPatterns();
+}
+
+function deleteCustomPattern(index) {
+    customPatterns.splice(index, 1);
+    saveCustomPatterns();
 }

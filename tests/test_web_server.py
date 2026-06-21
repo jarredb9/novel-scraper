@@ -65,6 +65,39 @@ def test_api_cache_scan_with_chapters(client):
     assert data["gaps"] == [[801, 801]]
 
 
+def test_api_cache_clear(client):
+    """Test clearing the cache directory."""
+    os.makedirs("./test_web_cache", exist_ok=True)
+    with open(
+        "./test_web_cache/chapter_800.html", "w", encoding="utf-8"
+    ) as f:
+        f.write("Chapter 800")
+    with open(
+        "./test_web_cache/chapter_801.html", "w", encoding="utf-8"
+    ) as f:
+        f.write("Chapter 801")
+    with open("./test_web_cache/cover.jpg", "w", encoding="utf-8") as f:
+        f.write("Keep this cover")
+
+    # Verify chapters are seen before clear
+    response = client.get("/api/cache/scan")
+    assert response.status_code == 200
+    assert len(response.json()["cached_chapters"]) == 2
+
+    # Clear cache
+    response = client.delete("/api/cache/clear")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["success"] is True
+    assert data["deleted_count"] == 2
+
+    # Verify cache is empty now but cover remains
+    response = client.get("/api/cache/scan")
+    assert response.status_code == 200
+    assert response.json()["cached_chapters"] == []
+    assert os.path.exists("./test_web_cache/cover.jpg")
+
+
 def test_api_cover_get_missing(client):
     """Test get cover returns 404 if missing."""
     response = client.get("/api/cover")
@@ -254,6 +287,54 @@ def test_api_compile_scope_presets(client, monkeypatch):
     response = client.post("/api/compile", json={"scope": "x_to_end", "start": 802, "format": "epub"})
     assert response.status_code == 200
     assert resolved_ranges[-1] == (802, 805)
+
+
+def test_api_scrape_stop_endpoint(client):
+    """Test calling the stop scraping endpoint."""
+    # 1. Calling when no scraping is in progress returns 400
+    response = client.post("/api/scrape/stop")
+    assert response.status_code == 400
+    assert "No scraping process in progress" in response.json()["detail"]
+
+    # 2. Simulate scraping in progress and stop
+    client.app.state.scrape_in_progress = True
+    client.app.state.scrape_cancelled = False
+
+    response = client.post("/api/scrape/stop")
+    assert response.status_code == 200
+    assert response.json()["success"] is True
+    assert client.app.state.scrape_cancelled is True
+
+
+def test_api_sanitizer_patterns_endpoints(client):
+    """Test retrieving and updating custom ad/branding filter patterns."""
+    # 1. Retrieve initial patterns
+    response = client.get("/api/sanitizer/patterns")
+    assert response.status_code == 200
+    data = response.json()
+    assert "default_boilerplate" in data
+    assert "default_branding" in data
+    assert "custom" in data
+    assert len(data["default_boilerplate"]) > 0
+    assert len(data["default_branding"]) > 0
+    assert data["custom"] == []
+
+    # 2. Update custom patterns
+    payload = {"patterns": ["test_ad_pattern", "another_brand_regex"]}
+    response = client.post("/api/sanitizer/patterns", json=payload)
+    assert response.status_code == 200
+    assert response.json()["success"] is True
+    assert response.json()["custom"] == [
+        "test_ad_pattern",
+        "another_brand_regex",
+    ]
+
+    # 3. Retrieve updated patterns and verify custom matches what was posted
+    response = client.get("/api/sanitizer/patterns")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["custom"] == ["test_ad_pattern", "another_brand_regex"]
+
 
 
 
