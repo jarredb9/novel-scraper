@@ -37,10 +37,10 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Frontend SPA & Styling' (Protocol in workflow.md)
 
 ## Phase 3: Integration, E2E Testing & Polish
-- [ ] Task: E2E Integration and Bug Fixing.
-    - [ ] Test running the full scraper via the Web UI and verify that progress, cached hits, and downloads match CLI outputs.
-    - [ ] Test cover art updates from the Web UI and confirm cached files are updated.
-    - [ ] Verify EPUB/PDF file generation and download from the browser.
+- [x] Task: E2E Integration and Bug Fixing. [3cb5bd9]
+    - [x] Test running the full scraper via the Web UI and verify that progress, cached hits, and downloads match CLI outputs.
+    - [x] Test cover art updates from the Web UI and confirm cached files are updated.
+    - [x] Verify EPUB/PDF file generation and download from the browser.
 - [x] Task: Quality Gates and Final Review. [f192dfb, 466ab42]
     - [x] Run all unit tests and ensure overall coverage remains >80%.
     - [x] Perform linting and formatting checks.
