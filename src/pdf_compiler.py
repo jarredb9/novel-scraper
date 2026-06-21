@@ -7,6 +7,7 @@ optimized for ereader margins and typography.
 
 import logging
 import os
+from html import escape
 from typing import List, Dict, Any, Optional
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
@@ -264,8 +265,8 @@ class PDFCompiler:
                 leading=18,
                 alignment=1,  # Center
             )
-            story.append(Paragraph(self.title, cover_title_style))
-            story.append(Paragraph(f"By {self.author}", cover_meta_style))
+            story.append(Paragraph(escape(self.title), cover_title_style))
+            story.append(Paragraph(escape(f"By {self.author}"), cover_meta_style))
             story.append(PageBreak())
 
         # Bookmark target for the top of the Table of Contents
@@ -294,7 +295,7 @@ class PDFCompiler:
             dots = "." * dots_count
 
             # HTML link syntax is supported inside Paragraph text
-            toc_html = f'<a href="#{key}">{title}</a> {dots} {page_num}'
+            toc_html = f'<a href="#{key}">{escape(title)}</a> {dots} {page_num}'
             story.append(Paragraph(toc_html, toc_item_style))
 
         story.append(PageBreak())
@@ -308,7 +309,7 @@ class PDFCompiler:
             # Chapter heading with bookmark & outline inclusion
             story.append(
                 BookmarkedParagraph(
-                    f'<a name="{key}"/>{title}',
+                    f'<a name="{key}"/>{escape(title)}',
                     title_style,
                     key=key,
                     level=1,
@@ -319,7 +320,7 @@ class PDFCompiler:
             # Paragraph contents
             for para in paragraphs:
                 if para.strip():
-                    story.append(Paragraph(para, body_style))
+                    story.append(Paragraph(escape(para), body_style))
 
             if i < len(sorted_chapters) - 1:
                 story.append(PageBreak())

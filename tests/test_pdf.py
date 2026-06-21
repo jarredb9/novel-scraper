@@ -84,5 +84,30 @@ def test_compiler_sorting(tmp_path):
     assert "Chapter 2: Middle" in headings[1].text
 
 
+def test_compiler_escaping(tmp_path):
+    """Test compiling chapters containing special XML characters."""
+    output_pdf = tmp_path / "test_escaping.pdf"
+    compiler = PDFCompiler(
+        output_path=str(output_pdf),
+        title="Novel & Co. <Test>",
+        author="Author <1 & 2>",
+    )
+
+    chapters = [
+        {
+            "title": "Chapter 1: A < B & C > D",
+            "paragraphs": [
+                "This paragraph contains < special characters.",
+                "Another paragraph: & & & < >.",
+            ],
+        }
+    ]
+
+    compiler.compile(chapters)
+    assert output_pdf.exists()
+    assert output_pdf.stat().st_size > 0
+
+
+
 
 
