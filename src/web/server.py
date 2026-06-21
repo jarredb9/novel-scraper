@@ -241,7 +241,9 @@ def create_app(args) -> FastAPI:
             start_val = None
             end_val = payload.end if payload.end is not None else cfg["end"]
         elif scope_val == "x_to_end":
-            start_val = payload.start if payload.start is not None else cfg["start"]
+            start_val = (
+                payload.start if payload.start is not None else cfg["start"]
+            )
             end_val = None
         else:
             start_val = (
@@ -254,7 +256,10 @@ def create_app(args) -> FastAPI:
         if not url_val and (start_val is None or end_val is None):
             raise HTTPException(
                 status_code=400,
-                detail="A landing page URL is required when using open-ended ranges or entire novel preset"
+                detail=(
+                    "A landing page URL is required when using "
+                    "open-ended ranges or entire novel preset"
+                ),
             )
             
         delay_val = (
@@ -381,7 +386,9 @@ def create_app(args) -> FastAPI:
             start_val = None
             end_val = payload.end if payload.end is not None else cfg["end"]
         elif scope_val == "x_to_end":
-            start_val = payload.start if payload.start is not None else cfg["start"]
+            start_val = (
+                payload.start if payload.start is not None else cfg["start"]
+            )
             end_val = None
         else:
             start_val = (
@@ -460,7 +467,8 @@ def create_app(args) -> FastAPI:
         """Update custom ad/branding filter patterns.
 
         Args:
-            payload (PatternsPayload): Payload containing the new custom patterns list.
+            payload (PatternsPayload): Payload containing the new custom
+                patterns list.
 
         Returns:
             dict: Success status and updated custom patterns list.
