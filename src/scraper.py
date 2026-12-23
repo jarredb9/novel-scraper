@@ -6,9 +6,11 @@ scraped chapters.
 """
 
 import logging
+import re
 import threading
 import time
 from typing import Optional, Callable
+from urllib.parse import urlparse, urlunparse
 import requests
 from src.cache import CachingManager
 
@@ -73,6 +75,64 @@ class NovelScraper:
             )
         }
 
+    def _infer_url_from_map(self, chapter_num: int) -> Optional[str]:
+        """Infers a chapter URL from existing entries in url_map.
+
+        Used when a chapter number is absent from a truncated or paginated
+        landing page url_map.
+
+        Args:
+            chapter_num (int): Chapter number to construct a URL for.
+
+        Returns:
+            Optional[str]: Inferred URL string, or None if no pattern matches.
+        """
+        if not self.url_map:
+            return None
+
+        ordered_keys = sorted(
+            self.url_map.keys(),
+            key=lambda k: (isinstance(k, int), k),
+            reverse=True,
+        )
+        for sample_num in ordered_keys:
+            sample_url = self.url_map[sample_num]
+            if not isinstance(sample_url, str):
+                continue
+
+            num_str = str(sample_num)
+            prefix_pattern = re.compile(
+                rf"((?:chapter|chap|ch|ep|episode)[-_]?)"
+                rf"{re.escape(num_str)}(?!\d)",
+                re.IGNORECASE,
+            )
+            matches = list(prefix_pattern.finditer(sample_url))
+            if matches:
+                last_match = matches[-1]
+                start_idx, end_idx = last_match.span()
+                return (
+                    sample_url[:start_idx]
+                    + last_match.group(1)
+                    + str(chapter_num)
+                    + sample_url[end_idx:]
+                )
+
+            parsed = urlparse(sample_url)
+            path_num_pattern = re.compile(
+                rf"(?<!\d){re.escape(num_str)}(?!\d)"
+            )
+            path_matches = list(path_num_pattern.finditer(parsed.path))
+            if path_matches:
+                last_match = path_matches[-1]
+                new_path = (
+                    parsed.path[: last_match.start()]
+                    + str(chapter_num)
+                    + parsed.path[last_match.end() :]
+                )
+                return urlunparse(parsed._replace(path=new_path))
+
+        return None
+
     def _get_url(self, chapter_num: int) -> str:
         """Constructs the chapter URL.
 
@@ -82,8 +142,12 @@ class NovelScraper:
         Returns:
             str: URL for the chapter.
         """
-        if self.url_map and chapter_num in self.url_map:
-            return self.url_map[chapter_num]
+        if self.url_map:
+            if chapter_num in self.url_map:
+                return self.url_map[chapter_num]
+            inferred = self._infer_url_from_map(chapter_num)
+            if inferred:
+                return inferred
         if self.base_url.endswith("/"):
             return f"{self.base_url}chapter-{chapter_num}.html"
         return f"{self.base_url}{chapter_num}.html"

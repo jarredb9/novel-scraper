@@ -156,5 +156,52 @@ def test_scraper_thread_safety(mock_cache):
         assert diff >= 0.18
 
 
+def test_scraper_infers_url_from_partial_url_map(mock_cache):
+    """Verify _get_url infers URLs for chapters missing from a partial url_map."""
+    url_map = {
+        1: "https://freewebnovel.com/novel/the-first-legendary-beast-master/chapter-1",
+        40: "https://freewebnovel.com/novel/the-first-legendary-beast-master/chapter-40",
+        2194: "https://freewebnovel.com/novel/the-first-legendary-beast-master/chapter-2194",
+    }
+    scraper = NovelScraper(
+        cache_manager=mock_cache,
+        base_url="https://freewebnovel.com/novel/the-first-legendary-beast-master",
+        url_map=url_map,
+    )
+
+    assert (
+        scraper._get_url(2194)
+        == "https://freewebnovel.com/novel/the-first-legendary-beast-master/chapter-2194"
+    )
+    assert (
+        scraper._get_url(1869)
+        == "https://freewebnovel.com/novel/the-first-legendary-beast-master/chapter-1869"
+    )
+
+
+def test_scraper_infers_url_preserves_extension_and_slug_numbers(mock_cache):
+    """Verify URL inference preserves .html suffix and ignores numbers in slug."""
+    scraper_html = NovelScraper(
+        cache_manager=mock_cache,
+        base_url="https://freewebnovel.com/100-ways-chapter-1.html",
+        url_map={
+            1: "https://freewebnovel.com/100-ways-chapter-1/chapter-1.html",
+        },
+    )
+    assert (
+        scraper_html._get_url(55)
+        == "https://freewebnovel.com/100-ways-chapter-1/chapter-55.html"
+    )
+
+    scraper_numeric = NovelScraper(
+        cache_manager=mock_cache,
+        base_url="https://example.com/novel/book",
+        url_map={
+            40: "https://example.com/novel/book/40.html",
+        },
+    )
+    assert scraper_numeric._get_url(15) == "https://example.com/novel/book/15.html"
+
+
 
 

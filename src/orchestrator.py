@@ -274,7 +274,7 @@ def run_orchestrator(
                 start = min(url_map.keys())
         if end is None:
             end = max(url_map.keys())
-        target_chapters = {
+        target_chapters = set(range(int(start), int(end) + 1)) | {
             chap for chap in url_map.keys() if start <= chap <= end
         }
     else:
